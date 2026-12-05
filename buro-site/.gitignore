@@ -1,15 +1,33 @@
-# dépendances
+# Dépendances
 node_modules/
 
-# build Next.js
+# Build Next.js
 .next/
 out/
+dist/
+build/
 *.tsbuildinfo
 
-# environnement local
-.env*.local
+# Environnement local
+.env
+.env.*
+!.env.example
 
-# système / éditeurs
+# Tests et outils
+.playwright-mcp/
+playwright-report/
+test-results/
+blob-report/
+coverage/
+.turbo/
+.vercel/
+.cache/
+.eslintcache
+
+# Logs
+*.log
+
+# OS / éditeurs
 .DS_Store
 Thumbs.db
 desktop.ini
