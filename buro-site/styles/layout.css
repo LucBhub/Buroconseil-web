@@ -1,0 +1,808 @@
+/* ---------------------------------------------------------------------------
+   Gabarit commun : boutons, en-tête, menu, ligne signal, ouvertures, pied.
+--------------------------------------------------------------------------- */
+
+@layer components {
+  /* ------------------------------------------------------------- boutons */
+
+  /* Une touche : elle a un chant, et elle s'enfonce de sa hauteur. */
+  .bouton {
+    --chant: transparent;
+    --course: 4px;
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--course);
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: var(--bc-r-controle);
+    box-shadow:
+      0 var(--course) 0 var(--chant),
+      0 calc(var(--course) + 8px) 14px -8px rgba(3, 14, 10, 0.5);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--bc-d-rapide),
+      color var(--bc-d-rapide),
+      box-shadow var(--bc-d-rapide),
+      transform var(--bc-d-rapide);
+  }
+
+  .bouton:active {
+    box-shadow: 0 0 0 var(--chant);
+    transform: translateY(var(--course));
+  }
+
+  .bouton:disabled,
+  .bouton[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .bouton-lampe {
+    --chant: #4d9a76;
+    background: var(--bc-lampe);
+    color: var(--bc-nuit);
+  }
+
+  .bouton-lampe:hover {
+    background: var(--bc-blanc);
+  }
+
+  .bouton-buro {
+    --chant: #073621;
+    background: var(--bc-buro);
+    color: var(--bc-blanc);
+  }
+
+  .bouton-buro:hover {
+    background: var(--bc-buro-fonce);
+  }
+
+  .bouton-brique {
+    --chant: #5e2313;
+    background: var(--bc-brique);
+    color: var(--bc-blanc);
+  }
+
+  .bouton-brique:hover {
+    background: var(--bc-brique-bande);
+  }
+
+  .bouton-liasse {
+    --chant: #8f7c22;
+    background: var(--bc-liasse);
+    color: var(--bc-encre);
+  }
+
+  .bouton-liasse:hover {
+    background: var(--bc-blanc);
+  }
+
+  .bouton-trait {
+    --course: 0px;
+    border-color: currentColor;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .bouton-trait:active {
+    box-shadow: none;
+    transform: translateY(2px);
+  }
+
+  .bouton-trait:hover {
+    background: rgba(15, 47, 37, 0.08);
+  }
+
+  [data-ton="sombre"] .bouton-trait:hover {
+    background: rgba(189, 245, 211, 0.1);
+  }
+
+  /* Lien d'action en texte : soulignement, jamais de flèche. */
+  .lien {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .tel-plaque {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-stretch: 82%;
+    font-size: 1.375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .skip-link {
+    text-decoration: none;
+    position: absolute;
+    left: 12px;
+    top: -80px;
+    z-index: 100;
+    padding: 10px 14px;
+    background: var(--bc-liasse);
+    color: var(--bc-encre);
+    font-weight: 600;
+  }
+
+  .skip-link:focus {
+    top: 12px;
+  }
+
+  /* ------------------------------------------------------------- en-tête */
+
+  .tete {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    height: 72px;
+    align-items: center;
+    gap: var(--bc-s-6);
+    padding-inline: var(--bc-marge);
+    transition:
+      background-color var(--bc-d-moyen),
+      color var(--bc-d-moyen);
+  }
+
+  .tete[data-ton="sombre"] {
+    background: var(--bc-nuit);
+    color: var(--bc-papier);
+  }
+
+  .tete[data-ton="clair"] {
+    background: var(--bc-papier);
+    color: var(--bc-encre);
+  }
+
+  .marque {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    margin-right: auto;
+  }
+
+  .logo {
+    display: block;
+    height: 34px;
+    width: auto;
+    aspect-ratio: 424.26 / 100;
+  }
+
+  .logo-signe {
+    fill: var(--bc-lampe);
+  }
+
+  .logo-mot {
+    fill: var(--bc-papier);
+  }
+
+  .tete[data-ton="clair"] .logo-signe {
+    fill: var(--bc-buro);
+  }
+
+  .tete[data-ton="clair"] .logo-mot {
+    fill: var(--bc-encre);
+  }
+
+  .menu {
+    display: flex;
+    gap: var(--bc-s-6);
+    font-size: var(--bc-t-s);
+    font-weight: 500;
+  }
+
+  .menu a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) /
+      0 2px no-repeat;
+    text-decoration: none;
+    transition: background-size var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  .menu a:hover,
+  .menu a:focus-visible,
+  .menu a[aria-current="page"] {
+    background-size: 100% 2px;
+  }
+
+  .tete-tel {
+    font-size: 1.25rem;
+  }
+
+  .tete-devis {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 16px;
+    border: 1px solid currentColor;
+    border-radius: var(--bc-r-controle);
+    font-size: var(--bc-t-s);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* sur papier, le devis est une touche pleine */
+  .tete[data-ton="clair"] .tete-devis {
+    border-color: var(--bc-buro);
+    background: var(--bc-buro);
+    color: var(--bc-blanc);
+    box-shadow: 0 3px 0 #073621;
+  }
+
+  .tete-devis {
+    transition:
+      background-color var(--bc-d-rapide),
+      color var(--bc-d-rapide),
+      box-shadow var(--bc-d-rapide),
+      transform var(--bc-d-rapide);
+  }
+
+  .tete .tete-devis:active {
+    box-shadow: none;
+    transform: translateY(3px);
+  }
+
+  .tete[data-ton="sombre"] .tete-devis:hover {
+    border-color: var(--bc-lampe);
+    background: var(--bc-lampe);
+    color: var(--bc-nuit);
+  }
+
+  .tete[data-ton="clair"] .tete-devis:hover {
+    border-color: var(--bc-buro-fonce);
+    background: var(--bc-buro-fonce);
+  }
+
+  /* Le revers : la porte vers la face Tech, sans jamais dire « Tech ». */
+  .tete-revers {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+    border-radius: 999px;
+    font-size: var(--bc-t-s);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--bc-d-rapide),
+      color var(--bc-d-rapide),
+      border-color var(--bc-d-rapide),
+      transform var(--bc-d-rapide);
+  }
+
+  .tete-revers svg {
+    flex: none;
+    transition: transform var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  .tete[data-ton="sombre"] .tete-revers:hover {
+    border-color: var(--bc-lampe);
+    background: var(--bc-lampe);
+    color: var(--bc-nuit);
+  }
+
+  .tete[data-ton="clair"] .tete-revers:hover {
+    border-color: var(--bc-encre);
+    background: var(--bc-encre);
+    color: var(--bc-papier);
+  }
+
+  .tete-revers:hover svg,
+  .tete-revers:focus-visible svg {
+    transform: rotateY(180deg);
+  }
+
+  .tete-revers:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 1279.98px) {
+    .tete {
+      gap: var(--bc-s-4);
+    }
+
+    .menu {
+      gap: var(--bc-s-4);
+    }
+
+    .tete-revers span {
+      display: none;
+    }
+
+    .tete-tel {
+      font-size: 1rem;
+    }
+
+    .tete-devis {
+      padding: 0 12px;
+    }
+  }
+
+  .tete-menu {
+    display: none;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 16px;
+    border: 1px solid currentColor;
+    border-radius: var(--bc-r-controle);
+    background: transparent;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Progression de lecture : un trait déplacé, jamais redessiné. */
+  .progression {
+    position: absolute;
+    left: 0;
+    bottom: -15px;
+    width: 100%;
+    height: 24px;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--bc-lampe);
+  }
+
+  .tete[data-ton="clair"] .progression {
+    color: var(--bc-buro);
+  }
+
+  .progression-curseur {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+
+  .progression-curseur[data-actif] {
+    visibility: visible;
+  }
+
+  .progression-curseur span {
+    flex: 1;
+    height: 2px;
+    margin-top: 11.6px;
+    background: currentColor;
+  }
+
+  .progression-curseur svg {
+    flex: none;
+    margin-top: 3px;
+    overflow: visible;
+  }
+
+  .progression-curseur path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  @media (max-width: 1079.98px) {
+    .tete .menu,
+    .tete .tete-tel,
+    .tete .tete-devis,
+    .tete .tete-revers {
+      display: none;
+    }
+
+    .tete-menu {
+      display: inline-flex;
+    }
+  }
+
+  /* --------------------------------------------------------- menu mobile */
+
+  .volet {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bc-nuit);
+    color: var(--bc-papier);
+  }
+
+  .volet[open] {
+    animation: volet var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  .volet::backdrop {
+    background: rgba(11, 36, 28, 0.65);
+  }
+
+  @keyframes volet {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+
+  .volet-interieur {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    padding: 0 var(--bc-marge) var(--bc-s-6);
+  }
+
+  .volet-tete {
+    display: flex;
+    height: 72px;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .volet .logo-signe {
+    fill: var(--bc-lampe);
+  }
+
+  .volet .logo-mot {
+    fill: var(--bc-papier);
+  }
+
+  .volet .tete-menu {
+    display: inline-flex;
+  }
+
+  .volet-liens {
+    margin: var(--bc-s-4) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--bc-mousse);
+    list-style: none;
+  }
+
+  .volet-liens a {
+    display: flex;
+    min-height: 60px;
+    align-items: center;
+    border-bottom: 1px solid var(--bc-mousse);
+    font-family: var(--bc-font-titre);
+    font-variation-settings: "opsz" 72;
+    font-size: var(--bc-t-h3);
+    text-decoration: none;
+  }
+
+  .volet-liens a[aria-current="page"] {
+    color: var(--bc-lampe);
+  }
+
+  .volet-revers {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: var(--bc-s-4);
+    padding: var(--bc-s-4) 0;
+    border-top: 1px solid var(--bc-mousse);
+    border-bottom: 1px solid var(--bc-mousse);
+    color: var(--bc-lampe);
+    text-decoration: none;
+  }
+
+  .volet-revers span {
+    font-family: var(--bc-font-titre);
+    font-variation-settings: "opsz" 72;
+    font-size: var(--bc-t-h3);
+  }
+
+  .volet-revers small {
+    color: var(--bc-brume);
+    font-size: var(--bc-t-s);
+    font-weight: 500;
+  }
+
+  .volet-revers:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .volet-bas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bc-s-4);
+    margin-top: auto;
+    padding-top: var(--bc-s-6);
+    color: var(--bc-brume);
+  }
+
+  .volet-bas .tel-plaque {
+    align-self: flex-start;
+    color: var(--bc-lampe);
+    font-size: clamp(2.2rem, 11vw, 3rem);
+  }
+
+  /* ------------------------------------------------------- barre d'appel */
+
+  .barre-appel {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .barre-appel {
+      position: fixed;
+      inset: auto 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 15;
+      display: flex;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--bc-nuit);
+      border-radius: var(--bc-r-controle);
+      background: var(--bc-lampe);
+      color: var(--bc-nuit);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+      box-shadow: var(--bc-ombre-ticket);
+    }
+  }
+
+  /* -------------------------------------------------------- ligne signal */
+
+  /* Géométrie du design system §7 : le battement garde sa taille, seuls les
+     deux traits s'étirent. Un battement par segment. */
+  .battement {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    color: var(--bc-buro);
+    pointer-events: none;
+  }
+
+  [data-ton="sombre"] .battement {
+    color: var(--bc-lampe);
+  }
+
+  .battement-trait {
+    height: 3px;
+    margin-top: calc(var(--k) * 32px - 1.5px);
+    background: currentColor;
+  }
+
+  .battement-avant {
+    flex: 0 0 var(--position);
+  }
+
+  .battement-apres {
+    flex: 1;
+  }
+
+  .battement svg {
+    flex: none;
+    overflow: visible;
+  }
+
+  .battement path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linejoin: miter;
+  }
+
+  /* ------------------------------------------ ouverture des pages et sections */
+
+  /* Pages intérieures : titre 1 à 7, chapeau aligné sur la dernière ligne. */
+  .ouverture {
+    padding-top: calc(72px + var(--bc-s-9));
+  }
+
+  .ouverture-grille,
+  .entete {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: var(--bc-s-6) var(--bc-s-7);
+  }
+
+  .entete {
+    margin-bottom: var(--bc-s-8);
+  }
+
+  .chapeau-texte {
+    max-width: 40ch;
+    color: var(--bc-graphite);
+    font-size: var(--bc-t-l);
+    line-height: 1.45;
+  }
+
+  [data-ton="sombre"] .chapeau-texte {
+    color: var(--bc-brume);
+  }
+
+  .ouverture-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bc-s-4);
+    margin-top: var(--bc-s-5);
+  }
+
+  .ouverture .battement {
+    margin-top: var(--bc-s-6);
+  }
+
+  .ouverture .breadcrumbs {
+    margin-bottom: var(--bc-s-5);
+  }
+
+  .breadcrumbs {
+    font-size: var(--bc-t-s);
+    color: var(--bc-graphite);
+  }
+
+  .breadcrumbs a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) {
+    .ouverture {
+      padding-top: calc(72px + var(--bc-s-7));
+    }
+
+    .ouverture-grille,
+    .entete {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .entete {
+      margin-bottom: var(--bc-s-7);
+    }
+  }
+
+  /* ---------------------------------------------------------------- pied */
+
+  .pied {
+    position: relative;
+    padding: var(--bc-s-10) 0 var(--bc-s-7);
+    background: var(--bc-nuit);
+    color: var(--bc-papier);
+  }
+
+  /* la bande de contrôle d'impression : les cinq encres des métiers */
+  .pied::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 10px;
+    background: linear-gradient(
+      90deg,
+      #11704a 0 20%,
+      #2c6a55 20% 40%,
+      var(--bc-bois) 40% 60%,
+      var(--bc-liasse) 60% 80%,
+      var(--bc-brique) 80%
+    );
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .pied-appel {
+    font-family: var(--bc-font-titre);
+    font-variation-settings: "opsz" 144;
+    font-size: var(--bc-t-h2);
+    letter-spacing: -0.022em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .pied-texte {
+    max-width: 46ch;
+    margin-top: 14px;
+    color: var(--bc-brume);
+    font-size: var(--bc-t-l);
+  }
+
+  .pied-tel {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 28px 0 var(--bc-s-8);
+    color: var(--bc-lampe);
+    font-stretch: 75%;
+    font-size: clamp(3.25rem, 14.4vw, 13rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    /* chiffres en relief, comme une plaque emboutie */
+    text-shadow:
+      0 0.006em 0 #8fd9b3,
+      0 0.012em 0 #63b890,
+      0 0.018em 0 #3f9771,
+      0 0.024em 0 #247a56,
+      0 0.03em 0 #11704a,
+      0 0.036em 0 #0e603f,
+      0 0.042em 0 #0c5637,
+      0 0.08em 0.1em rgba(0, 0, 0, 0.55);
+    transition:
+      text-shadow var(--bc-d-rapide),
+      color var(--bc-d-rapide),
+      transform var(--bc-d-rapide);
+  }
+
+  .pied-tel:hover {
+    color: #e4fdee;
+  }
+
+  .pied-tel:active {
+    text-shadow:
+      0 0.006em 0 #3f9771,
+      0 0.012em 0 #0c5637;
+    transform: translateY(0.03em);
+  }
+
+  .pied-grille {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--bc-s-6);
+    padding-top: var(--bc-s-6);
+    border-top: 1px solid var(--bc-mousse);
+    color: var(--bc-brume);
+    overflow-wrap: anywhere;
+  }
+
+  .pied-plan {
+    margin: var(--bc-s-7) 0 0;
+    padding: var(--bc-s-4) 0 0;
+    border-top: 1px solid var(--bc-mousse);
+  }
+
+  .pied-plan ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--bc-s-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .pied-plan a {
+    text-decoration: none;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-size: var(--bc-t-s);
+    font-weight: 600;
+  }
+
+  .pied-plan a:hover {
+    text-decoration: underline;
+  }
+
+  .pied-note {
+    margin-top: var(--bc-s-4);
+    color: var(--bc-brume);
+    font-size: var(--bc-t-xs);
+  }
+
+  @media (max-width: 900px) {
+    .pied {
+      padding: var(--bc-s-9) 0 calc(var(--bc-s-9) + 20px);
+    }
+
+    .pied-grille {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

@@ -1,0 +1,202 @@
+/* ---------------------------------------------------------------------------
+   BURO CONSEIL — jetons de design
+   Source : design/prototype/tokens.css (valeurs définitives de la DA).
+   Tailwind 4 : les jetons vivent ici, dans @theme, pas dans un fichier JS.
+   Les alias --bc-* restent disponibles pour le CSS écrit à la main.
+--------------------------------------------------------------------------- */
+
+@theme {
+  /* verts sombres — les moments machine */
+  --color-nuit: #0b241c;
+  --color-halle: #12362a;
+  --color-mousse: #1e4a3a;
+
+  /* vert de marque — sur papier */
+  --color-buro: #11704a;
+  --color-buro-fonce: #0c5637;
+
+  /* lumière de la lampe de numérisation — sur sombre uniquement */
+  --color-lampe: #bdf5d3;
+  --color-brume: #9dbbad;
+
+  /* papiers */
+  --color-papier: #f4f5f0;
+  --color-calque: #e6e9e1;
+  --color-blanc: #ffffff;
+  --color-filet: #c9cfc4;
+  --color-bordure: #7a877f;
+
+  /* encres */
+  --color-encre: #0f2f25;
+  --color-graphite: #47584f;
+
+  /* liasse autocopiante — le bon d'intervention */
+  --color-liasse: #f2e49a;
+
+  /* brique de la bastide — le point de blocage (jamais du texte sur nuit) */
+  --color-brique: #a8462a;
+  --color-brique-claire: #f0a084;
+
+  /* bois et kraft : brique et liasse à parts égales (mobilier, fusion) */
+  --color-bois: #cd9562;
+  /* la bande chaude : brique assombrie de 15 % de nuit */
+  --color-brique-bande: #90412a;
+
+  /* échelle typographique */
+  --text-t-xs: 0.8125rem;
+  --text-t-s: 0.9375rem;
+  --text-t-m: 1.0625rem;
+  --text-t-l: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  --text-t-h3: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+  --text-t-h2: clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem);
+  --text-t-h1: clamp(2.9rem, 0.6rem + 6.6vw, 7.25rem);
+
+  /* espacements */
+  --spacing-s-1: 4px;
+  --spacing-s-2: 8px;
+  --spacing-s-3: 12px;
+  --spacing-s-4: 16px;
+  --spacing-s-5: 24px;
+  --spacing-s-6: 32px;
+  --spacing-s-7: 48px;
+  --spacing-s-8: 64px;
+  --spacing-s-9: 96px;
+  --spacing-s-10: 144px;
+  --spacing-marge: clamp(16px, 4.4vw, 64px);
+
+  /* largeurs */
+  --container-page: 1360px;
+  --container-mesure: 62ch;
+
+  /* rayons */
+  --radius-papier: 2px;
+  --radius-controle: 6px;
+  --radius-boitier: 14px;
+
+  /* ombres */
+  --shadow-feuille:
+    0 1px 0 rgba(11, 36, 28, 0.12), 0 30px 60px -28px rgba(3, 14, 10, 0.55);
+  --shadow-ticket:
+    0 2px 0 rgba(11, 36, 28, 0.18), 0 24px 40px -22px rgba(3, 14, 10, 0.6);
+
+  /* mouvements */
+  --ease-sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-meca: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* `inline` : les variables référencent celles injectées par next/font. */
+@theme inline {
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Alias sémantiques de la DA, pour le CSS hors utilitaires. */
+:root {
+  --bc-nuit: var(--color-nuit);
+  --bc-halle: var(--color-halle);
+  --bc-mousse: var(--color-mousse);
+  --bc-buro: var(--color-buro);
+  --bc-buro-fonce: var(--color-buro-fonce);
+  --bc-lampe: var(--color-lampe);
+  --bc-brume: var(--color-brume);
+  --bc-papier: var(--color-papier);
+  --bc-calque: var(--color-calque);
+  --bc-blanc: var(--color-blanc);
+  --bc-filet: var(--color-filet);
+  --bc-bordure: var(--color-bordure);
+  --bc-encre: var(--color-encre);
+  --bc-graphite: var(--color-graphite);
+  --bc-liasse: var(--color-liasse);
+  --bc-brique: var(--color-brique);
+  --bc-brique-claire: var(--color-brique-claire);
+  --bc-bois: var(--color-bois);
+  --bc-brique-bande: var(--color-brique-bande);
+
+  /* grain d'impression, réservé aux feuillets */
+  --bc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .18 0 0 0 0 .14 0 0 0 .065 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  --bc-font-titre: var(--font-display);
+  --bc-font-texte: var(--font-sans);
+
+  --bc-t-xs: var(--text-t-xs);
+  --bc-t-s: var(--text-t-s);
+  --bc-t-m: var(--text-t-m);
+  --bc-t-l: var(--text-t-l);
+  --bc-t-h3: var(--text-t-h3);
+  --bc-t-h2: var(--text-t-h2);
+  --bc-t-h1: var(--text-t-h1);
+
+  --bc-s-1: var(--spacing-s-1);
+  --bc-s-2: var(--spacing-s-2);
+  --bc-s-3: var(--spacing-s-3);
+  --bc-s-4: var(--spacing-s-4);
+  --bc-s-5: var(--spacing-s-5);
+  --bc-s-6: var(--spacing-s-6);
+  --bc-s-7: var(--spacing-s-7);
+  --bc-s-8: var(--spacing-s-8);
+  --bc-s-9: var(--spacing-s-9);
+  --bc-s-10: var(--spacing-s-10);
+
+  --bc-marge: var(--spacing-marge);
+  --bc-mesure: var(--container-mesure);
+  --bc-page: var(--container-page);
+
+  --bc-r-papier: var(--radius-papier);
+  --bc-r-controle: var(--radius-controle);
+  --bc-r-boitier: var(--radius-boitier);
+
+  --bc-ombre-feuille: var(--shadow-feuille);
+  --bc-ombre-ticket: var(--shadow-ticket);
+
+  --bc-ease-sortie: var(--ease-sortie);
+  --bc-ease-meca: var(--ease-meca);
+  --bc-d-rapide: 140ms;
+  --bc-d-moyen: 320ms;
+  --bc-d-lent: 720ms;
+}
+
+/* ---------------------------------------------------------------------------
+   Une famille de couleurs par métier (design/color-relief.md).
+   --m : la masse ; --m-sur : ce qui se lit dessus ; --m-fond : la surface de
+   dessin ; --m-ombre : l'épaisseur ; --m-grille : le quadrillage du sol.
+--------------------------------------------------------------------------- */
+
+[data-metier="impression"] {
+  --m: #11704a;
+  --m-sur: #ffffff;
+  --m-fond: #ddf2e3;
+  --m-ombre: #0c5637;
+  --m-grille: #bedcc9;
+}
+
+[data-metier="informatique"] {
+  --m: #12362a;
+  --m-sur: #bdf5d3;
+  --m-fond: #d2e0d8;
+  --m-ombre: #0b241c;
+  --m-grille: #b4c9be;
+}
+
+[data-metier="mobilier"] {
+  --m: #cd9562;
+  --m-sur: #0f2f25;
+  --m-fond: #ecdcc8;
+  --m-ombre: #9c6a3f;
+  --m-grille: #d9c2a4;
+}
+
+[data-metier="fournitures"] {
+  --m: #f2e49a;
+  --m-sur: #0f2f25;
+  --m-fond: #f4edb9;
+  --m-ombre: #bfa93f;
+  --m-grille: #ddd391;
+}
+
+[data-metier="reparation"] {
+  --m: #a8462a;
+  --m-sur: #ffffff;
+  --m-fond: #f4d8cc;
+  --m-ombre: #78301c;
+  --m-grille: #e3baa9;
+}

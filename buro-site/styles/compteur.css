@@ -1,0 +1,275 @@
+/* ---------------------------------------------------------------------------
+   Le compteur 1989 → aujourd'hui (motion.md §9).
+   Par défaut : état final, lisible sans JavaScript, en mouvement réduit et en
+   mobile. Le mode collant n'existe qu'avec html[data-compteur="anime"].
+--------------------------------------------------------------------------- */
+
+@layer components {
+  .compteur {
+    position: relative;
+    background: var(--bc-calque);
+  }
+
+  .compteur-fixe {
+    display: flex;
+    align-items: center;
+    padding-block: var(--bc-s-9);
+  }
+
+  .compteur-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    grid-template-areas:
+      "titre titre"
+      "tambours recits"
+      "frise frise";
+    align-items: center;
+    column-gap: var(--bc-s-7);
+    row-gap: clamp(24px, 5vh, 56px);
+  }
+
+  .compteur h2 {
+    grid-area: titre;
+  }
+
+  /* le boîtier : épais, vissé, posé sur la page */
+  .tambours {
+    --vis: radial-gradient(circle, #d6fbe6 0 1px, #5e9a80 2px 3px, #05140e 4px, transparent 4.5px);
+    display: grid;
+    grid-area: tambours;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 9px; /* l'épaisseur du boîtier */
+    gap: clamp(4px, 0.8vw, 12px);
+    padding: clamp(18px, 1.8vw, 24px);
+    border-radius: var(--bc-r-boitier);
+    background:
+      var(--vis) left top / 22px 22px no-repeat,
+      var(--vis) right top / 22px 22px no-repeat,
+      var(--vis) left bottom / 22px 22px no-repeat,
+      var(--vis) right bottom / 22px 22px no-repeat,
+      linear-gradient(180deg, #1e4a3a, #0b241c 26%, #0b241c 80%, #071710);
+    box-shadow:
+      inset 0 2px 0 rgba(189, 245, 211, 0.3),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.5),
+      0 9px 0 #05120d,
+      0 34px 44px -24px rgba(3, 14, 10, 0.65);
+  }
+
+  .tambour {
+    position: relative;
+    height: clamp(110px, min(21vw, 36vh), 300px);
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--bc-papier);
+    box-shadow: 0 0 0 3px #040f0a;
+    container-type: size;
+  }
+
+  /* la molette des unités, en brique comme sur un vrai compteur */
+  .tambour:last-child {
+    background: var(--bc-brique);
+  }
+
+  .tambour:last-child li {
+    color: var(--bc-papier);
+  }
+
+  /* le cylindre : ombres en haut et en bas, un reflet, des joues */
+  .tambour::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(4, 20, 14, 0.58),
+        rgba(4, 20, 14, 0.1) 15%,
+        rgba(255, 255, 255, 0.16) 24%,
+        rgba(255, 255, 255, 0) 34%,
+        rgba(4, 20, 14, 0) 70%,
+        rgba(4, 20, 14, 0.16) 85%,
+        rgba(4, 20, 14, 0.62)
+      ),
+      linear-gradient(
+        90deg,
+        rgba(4, 20, 14, 0.26),
+        transparent 13%,
+        transparent 87%,
+        rgba(4, 20, 14, 0.26)
+      );
+  }
+
+  .tambour ol {
+    padding: 0;
+    list-style: none;
+    transition: transform var(--bc-d-lent) var(--bc-ease-meca);
+  }
+
+  .tambour li {
+    display: grid;
+    height: 100cqh;
+    place-items: center;
+    color: var(--bc-encre);
+    font-stretch: 75%;
+    font-size: min(86cqh, 128cqw);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums lining-nums;
+    line-height: 1;
+    text-shadow: 0 2px 0 rgba(4, 20, 14, 0.18);
+  }
+
+  .recits {
+    display: grid;
+    grid-area: recits;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .recit h3 {
+    margin-bottom: 14px;
+  }
+
+  .recit p {
+    max-width: 36ch;
+    color: var(--bc-graphite);
+  }
+
+  .frise {
+    position: relative;
+    grid-area: frise;
+    height: 96px;
+  }
+
+  .frise svg {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 60px;
+    overflow: visible;
+  }
+
+  .frise path {
+    fill: none;
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .frise-fond {
+    stroke: var(--bc-bordure);
+    opacity: 0.45;
+  }
+
+  .frise-trace {
+    stroke: var(--bc-buro);
+  }
+
+  .frise ol {
+    position: absolute;
+    inset: 62px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--bc-graphite);
+    font-stretch: 82%;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .frise li {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+
+  /* aux extrémités, le texte reste aligné sur la ligne */
+  .frise li:first-child {
+    margin-left: -9px;
+    transform: none;
+  }
+
+  .frise li:last-child {
+    margin-left: 9px;
+    transform: translateX(-100%);
+  }
+
+  .frise li {
+    padding: 2px 9px;
+    border-radius: var(--bc-r-papier);
+    transition:
+      background-color var(--bc-d-moyen),
+      color var(--bc-d-moyen),
+      box-shadow var(--bc-d-moyen);
+  }
+
+  .frise li[data-atteint] {
+    color: var(--bc-encre);
+  }
+
+  /* le jalon en cours : une étiquette de liasse */
+  .frise li[data-courant] {
+    background: var(--bc-liasse);
+    color: var(--bc-encre);
+    box-shadow:
+      0 3px 0 #bfa93f,
+      0 10px 12px -8px rgba(3, 14, 10, 0.6);
+  }
+
+  /* ---------------------------------------------------------- mode collant */
+
+  html[data-compteur="anime"] .compteur {
+    height: 360vh;
+  }
+
+  html[data-compteur="anime"] .compteur-fixe {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 600px;
+    padding: 72px 0 0;
+    overflow: hidden;
+  }
+
+  html[data-compteur="anime"] .recits {
+    gap: 0;
+  }
+
+  html[data-compteur="anime"] .recit {
+    grid-area: 1 / 1;
+    align-self: center;
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity var(--bc-d-moyen),
+      transform var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  html[data-compteur="anime"] .recit[data-actif] {
+    opacity: 1;
+    transform: none;
+  }
+
+  html[data-compteur="anime"] .recit h3 {
+    font-size: clamp(1.75rem, 1.1rem + 1.7vw, 2.75rem);
+  }
+
+  html[data-compteur="anime"] .recit p {
+    font-size: var(--bc-t-l);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 900px) {
+    .compteur-grille {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "titre"
+        "tambours"
+        "recits"
+        "frise";
+      row-gap: 22px;
+    }
+
+    .tambour {
+      height: clamp(96px, 30vw, 220px);
+    }
+  }
+}

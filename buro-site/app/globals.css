@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@source not "../design";
+@source not "../tech-spike";
+@import "../styles/tokens.css";
+@import "../styles/base.css";
+@import "../styles/layout.css";
+@import "../styles/hero.css";
+@import "../styles/services.css";
+@import "../styles/diagnostic.css";
+@import "../styles/compteur.css";
+@import "../styles/pages.css";
+/* volets de passage, partagés avec la page statique /tech/ */
+@import "../public/tech/passage.css";

@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="fr" data-face="tech" data-theme="sombre">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0D0E">
+  <meta name="description" content="De la feuille au flux : nous concevons, déployons et opérons les briques DevOps, data et IA qui font tourner votre entreprise.">
+  <title>Buro Conseil Tech : DevOps, data et IA pour les entreprises</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Avant le premier rendu : face demandée par l'adresse, puis thème.
+       Thème : choix enregistré ; sinon préférence système si l'on arrive
+       directement sur la face Tech ; sinon sombre. Sans JavaScript, le
+       document reste en face Tech, sombre. */
+    (function () {
+      var d = document.documentElement;
+      var tech = /^#(tech|t-|contenu-tech)/.test(location.hash);
+      var choix = null;
+      try { choix = localStorage.getItem('bc-tech-theme'); } catch (e) {}
+      if (choix !== 'sombre' && choix !== 'clair') {
+        choix = tech && window.matchMedia('(prefers-color-scheme: light)').matches ? 'clair' : 'sombre';
+      }
+      d.dataset.theme = choix;
+      d.dataset.face = 'tech';
+      d.classList.add('js');
+      var calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!calme) d.classList.add('anime');
+      /* Arrivée par « Le revers » : le volet du site classique est repris à
+         l'identique, puis se retire. Un accès direct n'en montre aucun. */
+      var p = null;
+      try {
+        p = sessionStorage.getItem('bc-passage');
+        if (p && p.indexOf('revers:') === 0) sessionStorage.removeItem('bc-passage');
+        else p = null;
+      } catch (e) {}
+      if (!p || calme || Date.now() - Number(p.slice(7)) > 8000) return;
+      d.dataset.arrivee = 'revers';
+      ['space-grotesk-latin-wght-normal', 'jetbrains-mono-latin-wght-normal'].forEach(function (nom) {
+        var l = document.createElement('link');
+        l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = '';
+        l.href = 'assets/fonts/' + nom + '.woff2';
+        document.head.appendChild(l);
+      });
+      var fin = function () { delete d.dataset.arrivee; document.removeEventListener('animationend', ecoute); };
+      var ecoute = function (e) { if (e.animationName === 'passage-sort-gauche') fin(); };
+      document.addEventListener('animationend', ecoute);
+      window.setTimeout(fin, 1500);
+    })();
+  </script>
+  <link rel="stylesheet" href="passage.css">
+  <!-- pas de premier rendu avant que le volet d'arrivée soit analysé -->
+  <link rel="expect" href="#passage-revers" blocking="render">
+</head>
+<body>
+  <!-- Volets de passage : décor seulement. Styles dans passage.css ; le même
+       balisage existe côté classique (components/layout/passage.tsx). -->
+  <div class="passage passage--revers" id="passage-revers" aria-hidden="true">
+    <div class="passage-feuille">
+      <div class="passage-scene">
+        <span class="passage-sur">Buro Conseil Tech</span>
+        <span class="passage-titre">Le revers</span>
+        <span class="passage-sous">DevOps, data et IA</span>
+        <span class="passage-ligne">Infrastructure, données, agents</span>
+        <span class="passage-console">
+          <span><span class="passage-invite">$</span>retourner la feuille</span>
+          <span class="passage-etat">ouverture de /tech/</span>
+        </span>
+        <span class="passage-jauge"><i></i></span>
+      </div>
+    </div>
+    <div class="passage-chant"></div>
+  </div>
+  <a class="skip" href="#contenu-tech">Aller au contenu</a>
+
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <!-- Logo horizontal d'origine (public/logo/logo-horizontal.svg) -->
+    <symbol id="logo-classique" viewBox="-2 -2 424.26 100">
+      <path style="fill:var(--signe)" d="M0 20a20 20 0 1 1 40 0a20 20 0 1 1 -40 0ZM8.2 20a11.8 11.8 0 1 0 23.6 0a11.8 11.8 0 1 0 -23.6 0ZM0 76a20 20 0 1 1 40 0a20 20 0 1 1 -40 0ZM8.2 76a11.8 11.8 0 1 0 23.6 0a11.8 11.8 0 1 0 -23.6 0ZM0 50.6L43.14 50.6L48.64 66.6L56.7 66.6L64.7 18.6L65.38 18.6L71.88 50.6L78 50.6L78 45.4L76.12 45.4L69.62 13.4L60.3 13.4L52.3 61.4L52.36 61.4L46.86 45.4L0 45.4Z"/>
+      <path id="mot-buro" style="fill:var(--mot)" d="M98.51 68V62.05H103.81Q106.1 62.05 107.36 60.51Q108.61 58.97 108.61 56.2Q108.61 53.21 107.27 51.58Q105.92 49.95 103.53 49.95H98.51V44.16H103.29Q105.45 44.16 106.63 42.89Q107.81 41.62 107.81 39.06Q107.81 36.5 106.69 35.22Q105.57 33.95 103.46 33.95H98.51V28H105.05Q109.77 28 112.75 30.72Q115.72 33.43 115.72 38.11Q115.72 41.06 114.57 43.17Q113.43 45.28 111.56 46.39Q109.7 47.5 107.42 47.5L107.49 46.33Q109.99 46.33 112.05 47.67Q114.12 49 115.37 51.42Q116.63 53.83 116.63 57.11Q116.63 60.39 115.24 62.86Q113.86 65.33 111.37 66.67Q108.88 68 105.57 68ZM92 68V28H100.07V68ZM134.5 68.56Q128.13 68.56 124.9 64.92Q121.66 61.28 121.66 54.79V28H129.73V56.54Q129.73 59.41 131.01 60.79Q132.3 62.18 134.51 62.18Q136.76 62.18 138.03 60.79Q139.29 59.41 139.29 56.55V28H147.36V54.82Q147.36 61.28 144.12 64.92Q140.87 68.56 134.5 68.56ZM153.66 68V28H165.83Q169.51 28 172.27 29.49Q175.02 30.99 176.56 33.63Q178.09 36.28 178.09 39.79Q178.09 43.25 176.58 45.87Q175.06 48.49 172.31 49.96Q169.55 51.43 165.83 51.43H159.95V45.6H165.48Q167.73 45.6 169 44.08Q170.27 42.57 170.27 39.89Q170.27 37.2 169.01 35.71Q167.74 34.23 165.48 34.23H161.73V68ZM170.37 68 160.37 47.22H168.28L179.73 68ZM197.9 68.56Q194.35 68.56 191.54 67.18Q188.72 65.8 186.76 63.13Q184.8 60.46 183.76 56.62Q182.72 52.77 182.72 47.83Q182.72 41.32 184.52 36.77Q186.32 32.23 189.72 29.84Q193.12 27.44 197.85 27.44Q202.69 27.44 206.08 29.82Q209.47 32.19 211.28 36.76Q213.09 41.33 213.09 47.89Q213.09 52.81 212.04 56.66Q211 60.5 209.05 63.15Q207.09 65.8 204.27 67.18Q201.46 68.56 197.9 68.56ZM197.85 62.18Q200.13 62.18 201.7 60.59Q203.27 58.99 204.09 55.79Q204.91 52.59 204.91 47.78Q204.91 43.02 204.1 39.92Q203.29 36.82 201.72 35.32Q200.15 33.82 197.85 33.82Q195.61 33.82 194.04 35.32Q192.47 36.82 191.68 39.89Q190.9 42.96 190.9 47.78Q190.9 52.61 191.71 55.81Q192.52 59.01 194.07 60.6Q195.62 62.18 197.85 62.18ZM241.86 68.56Q238.46 68.56 235.73 67.17Q233 65.78 231.1 63.13Q229.19 60.47 228.18 56.65Q227.17 52.82 227.17 47.96Q227.17 43.09 228.17 39.29Q229.18 35.48 231.1 32.83Q233.02 30.19 235.78 28.82Q238.53 27.44 241.99 27.44Q246.08 27.44 249.07 29.36Q252.07 31.28 253.77 34.85Q255.46 38.43 255.61 43.5H247.69Q247.49 38.53 245.97 36.17Q244.45 33.82 241.88 33.82Q239.79 33.82 238.32 35.24Q236.85 36.67 236.1 39.74Q235.35 42.81 235.35 47.78Q235.35 52.76 236.13 55.96Q236.91 59.16 238.38 60.67Q239.86 62.18 241.91 62.18Q244.38 62.18 245.9 59.77Q247.42 57.36 247.65 52.52H255.64Q255.45 57.51 253.73 61.1Q252 64.7 248.97 66.63Q245.94 68.56 241.86 68.56ZM275.07 68.56Q271.52 68.56 268.7 67.18Q265.89 65.8 263.93 63.13Q261.97 60.46 260.93 56.62Q259.89 52.77 259.89 47.83Q259.89 41.32 261.69 36.77Q263.49 32.23 266.89 29.84Q270.29 27.44 275.01 27.44Q279.85 27.44 283.25 29.82Q286.64 32.19 288.45 36.76Q290.25 41.33 290.25 47.89Q290.25 52.81 289.21 56.66Q288.17 60.5 286.21 63.15Q284.25 65.8 281.44 67.18Q278.62 68.56 275.07 68.56ZM275.01 62.18Q277.3 62.18 278.87 60.59Q280.44 58.99 281.26 55.79Q282.07 52.59 282.07 47.78Q282.07 43.02 281.26 39.92Q280.45 36.82 278.88 35.32Q277.31 33.82 275.01 33.82Q272.77 33.82 271.2 35.32Q269.63 36.82 268.85 39.89Q268.07 42.96 268.07 47.78Q268.07 52.61 268.88 55.81Q269.69 59.01 271.24 60.6Q272.79 62.18 275.01 62.18ZM295.83 68V28H305.63L316.75 62.52L314.6 62.78V28H322.12V68H312.32L301.2 33.48L303.35 33.22V68ZM340.59 68.54Q334.32 68.54 330.93 65.03Q327.54 61.51 327.33 55.22H334.95Q335.05 58.69 336.68 60.53Q338.3 62.37 340.94 62.37Q342.97 62.37 344.16 61.33Q345.35 60.29 345.35 58.44Q345.35 56.74 344.4 55.28Q343.45 53.82 341.26 52.53L336.25 49.7Q332.39 47.48 330.63 44.68Q328.86 41.87 328.86 38.26Q328.86 34.85 330.28 32.41Q331.69 29.98 334.33 28.7Q336.97 27.43 340.59 27.43Q346.21 27.43 349.28 30.55Q352.35 33.68 352.5 39.44H345.01Q344.86 36.38 343.63 34.99Q342.41 33.6 340.33 33.6Q338.58 33.6 337.51 34.53Q336.43 35.46 336.43 37.26Q336.43 38.91 337.36 40.25Q338.28 41.59 340.43 42.87L345.4 45.69Q349.5 48.03 351.21 50.94Q352.92 53.85 352.92 57.44Q352.92 62.75 349.63 65.64Q346.33 68.54 340.59 68.54ZM358.06 68V28H366.12V68ZM362.06 68V61.77H379.55V68ZM362.06 50.49V44.37H378.3V50.49ZM362.06 34.23V28H379.05V34.23ZM385.56 68V28H393.62V68ZM400.28 68V28H408.35V68ZM404.28 68V61.77H420.26V68Z"/>
+    </symbol>
+    <!-- Logo Tech : les deux rouleaux deviennent deux nœuds reliés, la ligne devient le signal -->
+    <symbol id="logo-tech" viewBox="-2 -2 424.26 100">
+      <g fill="none" stroke="currentColor">
+        <circle cx="20" cy="20" r="15.9" stroke-width="8.2"/>
+        <circle cx="20" cy="76" r="15.9" stroke-width="8.2"/>
+        <path d="M20 40V56" stroke-width="5.2"/>
+        <path d="M20 48H44.9L50.4 64H55L63 16H67L73.8 48H80" stroke-width="5.2" stroke-linejoin="round"/>
+      </g>
+      <circle cx="20" cy="20" r="6" style="fill:var(--noeud)"/>
+      <circle cx="20" cy="76" r="6" style="fill:var(--noeud)"/>
+      <use href="#mot-buro" style="--mot:currentColor"/>
+    </symbol>
+    <symbol id="i-feuille" viewBox="0 0 16 16">
+      <path d="M3.5 1.75h6L12.5 4.75v9.5h-9Z" fill="none" stroke="currentColor" stroke-width="1.25"/>
+      <path d="M9.25 1.75v3.25h3.25" fill="none" stroke="currentColor" stroke-width="1.25"/>
+    </symbol>
+    <symbol id="i-noeuds" viewBox="0 0 16 16">
+      <g fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="4" cy="3.5" r="2"/><circle cx="4" cy="12.5" r="2"/><circle cx="12.5" cy="8" r="2"/>
+        <path d="M4 5.5v5M4 8h6.5"/>
+      </g>
+    </symbol>
+    <symbol id="i-ok" viewBox="0 0 16 16"><path d="M3 8.5 6.4 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-attente" viewBox="0 0 16 16"><path d="M5.5 3.5v9M10.5 3.5v9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-fleche" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11Z" fill="currentColor"/></symbol>
+    <symbol id="i-rejouer" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5V5h2.8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-lecture" viewBox="0 0 16 16"><path d="M4.5 2.75 13 8l-8.500 5.250Z" fill="currentColor"/></symbol>
+    <symbol id="i-arret" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-copie" viewBox="0 0 16 16"><path d="M5.500 5.500h8v8h-8ZM10.500 5.500v-3h-8v8h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-loupe" viewBox="0 0 16 16"><path d="M7 2.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9ZM10.300 10.300 14 14" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75"/></symbol>
+    <symbol id="i-haut" viewBox="0 0 16 16"><path d="M8 14V3M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+
+  <!-- ===================================================================
+       FACE CLASSIQUE (simulation abrégée du site actuel, pour la bascule)
+       =================================================================== -->
+  <div class="face classique" id="face-classique">
+    <header class="c-tete">
+      <a class="c-marque" href="#haut" aria-label="Buro Conseil, Grenade, accueil">
+        <svg aria-hidden="true"><use href="#logo-classique"/></svg>
+      </a>
+      <nav class="c-nav" aria-label="Navigation principale">
+        <a href="#services">Services</a>
+        <a href="#services">Diagnostic</a>
+        <a href="#atelier">L'atelier</a>
+        <a href="#atelier">Occasion</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button type="button" class="porte" data-vers="tech" aria-label="Tech : retourner la page vers Buro Conseil Tech">
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-noeuds"/></svg>
+        <span>Tech</span>
+        <i class="porte-voyant" aria-hidden="true"></i>
+      </button>
+      <a class="c-tel" href="tel:+33561828839">05 61 82 88 39</a>
+      <a class="c-devis" href="#contact">Demander un devis</a>
+      <button type="button" class="c-menu" aria-haspopup="dialog" aria-controls="menu-classique">Menu</button>
+    </header>
+
+    <dialog class="menu-mobile c-dialogue" id="menu-classique" aria-label="Menu">
+      <div class="dialogue-tete">
+        <svg class="dialogue-logo" aria-hidden="true"><use href="#logo-classique"/></svg>
+        <button type="button" class="c-fermer" data-fermer>Fermer</button>
+      </div>
+      <nav aria-label="Navigation principale">
+        <a href="#services">Services</a>
+        <a href="#services">Diagnostic</a>
+        <a href="#atelier">L'atelier</a>
+        <a href="#atelier">Occasion</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="dialogue-bas">
+        <button type="button" class="porte porte-large" data-vers="tech" aria-label="Tech : retourner la page vers Buro Conseil Tech">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-noeuds"/></svg>
+          <span>Tech</span>
+          <span class="porte-aide">DevOps, data, IA</span>
+        </button>
+        <a class="c-bouton c-bouton-lampe" href="tel:+33561828839">Appeler le 05 61 82 88 39</a>
+      </div>
+    </dialog>
+
+    <main id="contenu" tabindex="-1">
+      <section class="c-hero" id="haut">
+        <div class="c-machine">
+          <div class="c-rouleaux" aria-hidden="true"><i></i><i></i></div>
+          <div class="c-feuille">
+            <h1><span>Votre bureau</span> <span>fonctionne.</span> <span>On s'occupe</span> <span class="c-reste">du reste.</span></h1>
+            <p>Photocopieurs, informatique, mobilier, fournitures. Nous vendons, installons et réparons le matériel qui fait tourner votre bureau, toutes marques, au comptoir de Grenade.</p>
+            <p class="c-mention">Grenade-sur-Garonne, depuis 1989</p>
+          </div>
+        </div>
+        <div class="c-guichet">
+          <p class="c-guichet-titre">En <span>panne</span> ce matin&nbsp;?</p>
+          <a class="c-guichet-tel" href="tel:+33561828839">05 61 82 88 39</a>
+          <p>29A avenue du Président Kennedy<br> 31330 Grenade-sur-Garonne</p>
+          <a class="c-bouton c-bouton-lampe" href="#services">Dites-nous où ça coince</a>
+        </div>
+      </section>
+
+      <section class="c-services" id="services">
+        <h2>Cinq métiers,<br> un seul interlocuteur.</h2>
+        <ul id="atelier">
+          <li style="--m:#11704a">Impression</li>
+          <li style="--m:#12362a">Informatique</li>
+          <li style="--m:#cd9562">Mobilier</li>
+          <li style="--m:#f2e49a">Fournitures</li>
+          <li style="--m:#a8462a">Réparation</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="c-pied" id="contact">
+      <p class="c-pied-appel">Un besoin, une panne, un projet&nbsp;?</p>
+      <a class="c-pied-tel" href="tel:+33561828839">05 61 82 88 39</a>
+      <div class="c-pied-bas">
+        <p>Buro Conseil, 29A avenue du Président Kennedy, 31330 Grenade-sur-Garonne</p>
+        <button type="button" class="porte" data-vers="tech" aria-label="Tech : retourner la page vers Buro Conseil Tech">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-noeuds"/></svg>
+          <span>Tech</span>
+          <i class="porte-voyant" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p class="c-note">Maquette : la face classique est abrégée et ne sert qu'à montrer la bascule.</p>
+    </footer>
+  </div>
+
+  <!-- ===================================================================
+       FACE TECH
+       =================================================================== -->
+  <div class="face tech" id="face-tech">
+    <header class="t-tete">
+      <div class="t-tete-rail">
+        <a class="t-marque" href="#tech" aria-label="Buro Conseil Tech, haut de page">
+          <svg aria-hidden="true"><use href="#logo-tech"/></svg>
+          <span class="t-marque-tech" aria-hidden="true">Tech</span>
+        </a>
+        <nav class="t-nav" aria-label="Navigation Tech">
+          <a href="#t-delivery">Delivery</a>
+          <a href="#t-platform">Platform</a>
+          <a href="#t-data-ai">Data &amp; AI</a>
+          <a href="#t-automatisation">Automatisation</a>
+          <a href="#t-contact">Contact</a>
+        </nav>
+        <button type="button" class="t-aller" data-palette aria-haspopup="dialog" aria-controls="palette" aria-keyshortcuts="Control+K Meta+K" title="Rechercher une section ou un outil">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-loupe"/></svg>
+          <span>Aller à…</span>
+          <kbd data-raccourci>Ctrl K</kbd>
+        </button>
+        <button type="button" class="t-icone t-theme" data-theme-bouton aria-pressed="false" aria-label="Thème clair">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-theme"/></svg>
+        </button>
+        <a href="/" class="t-btn t-btn-nu t-classique" data-vers="classique" aria-label="Le recto : revenir au site Buro Conseil">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-feuille"/></svg>
+          <span>Le recto</span>
+        </a>
+        <a class="t-btn t-btn-plein t-fde-haut" href="#t-contact" data-besoin="Delivery &amp; FDE" data-aimant>Parler à un FDE</a>
+        <button type="button" class="t-btn t-btn-nu t-menu" aria-haspopup="dialog" aria-controls="menu-tech">Menu</button>
+      </div>
+      <div class="t-lecture" aria-hidden="true"><i></i></div>
+    </header>
+
+    <dialog class="menu-mobile t-dialogue" id="menu-tech" aria-label="Menu Tech">
+      <div class="dialogue-tete">
+        <span class="t-marque">
+          <svg aria-hidden="true"><use href="#logo-tech"/></svg>
+          <span class="t-marque-tech" aria-hidden="true">Tech</span>
+        </span>
+        <button type="button" class="t-btn t-btn-nu" data-fermer>Fermer</button>
+      </div>
+      <nav aria-label="Navigation Tech">
+        <a href="#t-delivery">Delivery</a>
+        <a href="#t-platform">Platform</a>
+        <a href="#t-data-ai">Data &amp; AI</a>
+        <a href="#t-automatisation">Automatisation</a>
+        <a href="#t-stack">Stack</a>
+        <a href="#t-livrables">Livrables</a>
+        <a href="#t-contact">Contact</a>
+      </nav>
+      <div class="dialogue-bas">
+        <button type="button" class="t-btn t-btn-contour" data-palette>
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-loupe"/></svg>
+          <span>Aller à…</span>
+        </button>
+        <a class="t-btn t-btn-plein" href="#t-contact" data-besoin="Delivery &amp; FDE">Parler à un FDE</a>
+        <button type="button" class="t-btn t-btn-contour" data-theme-bouton aria-pressed="false">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-theme"/></svg>
+          <span>Thème clair</span>
+        </button>
+        <a href="/" class="t-btn t-btn-contour" data-vers="classique" aria-label="Le recto : revenir au site Buro Conseil">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-feuille"/></svg>
+          <span>Le recto</span>
+        </a>
+      </div>
+    </dialog>
+
+    <main id="contenu-tech" tabindex="-1">
+
+      <!-- =============== 1. HERO : la salle de contrôle =============== -->
+      <section class="t-hero" aria-labelledby="titre-tech">
+        <div class="t-spot" aria-hidden="true"><i><b></b></i></div>
+        <div class="t-rail t-hero-grille">
+          <div class="t-hero-texte">
+            <p class="t-surtitre">BURO CONSEIL TECH / DE LA FEUILLE AU FLUX</p>
+            <h1 id="titre-tech" tabindex="-1">Votre informatique, mise au propre.</h1>
+            <p class="t-chapeau">Nous concevons, déployons et opérons les briques DevOps, data et IA de votre entreprise. Un interlocuteur senior, des livrables concrets, aucun lock-in.</p>
+            <div class="t-actions">
+              <a class="t-btn t-btn-plein t-btn-l" href="#t-contact" data-besoin="Delivery &amp; FDE" data-aimant>Parler à un FDE</a>
+              <a class="t-btn t-btn-contour t-btn-l" href="#t-stack">Voir la stack</a>
+            </div>
+            <dl class="t-fiche">
+              <div><dt>pour</dt><dd>PME et ETI, directions techniques, équipes data et ops, collectivités</dd></div>
+              <div><dt>mission</dt><dd>Industrialiser les déploiements, fiabiliser les données, automatiser, mettre une IA sous contrôle</dd></div>
+              <div><dt>modèle</dt><dd><abbr title="Forward Deployed Engineer">FDE</abbr> : un ingénieur senior dans votre équipe, qui livre dans vos dépôts et vos comptes</dd></div>
+            </dl>
+          </div>
+
+          <div class="t-hero-console">
+            <div class="t-console" data-console data-etat="pret">
+              <div class="t-console-barre">
+                <p class="t-console-nom"><svg width="14" height="14" aria-hidden="true"><use href="#i-noeuds"/></svg> bct / console</p>
+                <p class="t-badge">exemple</p>
+                <p class="t-pastille" data-pastille><i aria-hidden="true"></i><span>prêt</span></p>
+              </div>
+              <div class="t-onglets" role="tablist" aria-label="Aperçus de la console">
+                <button type="button" role="tab" id="o-deploy" aria-controls="p-deploy" aria-selected="true" style="--dom:var(--bleu)">Deploy</button>
+                <button type="button" role="tab" id="o-data" aria-controls="p-data" aria-selected="false" tabindex="-1" style="--dom:var(--violet)">Data</button>
+                <button type="button" role="tab" id="o-agent" aria-controls="p-agent" aria-selected="false" tabindex="-1" style="--dom:var(--violet)">Agent</button>
+              </div>
+
+              <div class="t-vues">
+                <!-- Deploy -->
+                <div class="t-vue actif" role="tabpanel" id="p-deploy" aria-labelledby="o-deploy" tabindex="0">
+                  <ol class="t-pipeline" aria-label="Étapes du pipeline">
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>lint</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>test</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>build</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>plan</span><span class="vh">réussi</span></li>
+                    <li class="attente"><svg aria-hidden="true"><use href="#i-attente"/></svg><span>apply</span><span class="vh">en attente de validation</span></li>
+                  </ol>
+                  <div class="t-progres" aria-hidden="true"><i></i></div>
+                  <div class="t-term" data-term tabindex="0" role="group" aria-label="Journal Deploy">
+                    <p data-cmd><span class="p">$</span> terraform plan -out=prod.tfplan</p>
+                    <p class="o">module.cluster: 7 resources</p>
+                    <p class="o">module.database: 5 resources</p>
+                    <p><strong>Plan: 12 to add, 0 to change, 0 to destroy.</strong></p>
+                    <p data-cmd><span class="p">$</span> pipeline status 482</p>
+                    <p class="s">CI/CD #482 passed</p>
+                    <p class="w">apply: manual approval, environment production</p>
+                  </div>
+                  <dl class="t-mesures">
+                    <div><dt>terraform plan</dt><dd><b data-compte="12">12</b> to add</dd></div>
+                    <div><dt>CI/CD</dt><dd>#<b data-compte="482">482</b> passed</dd></div>
+                    <div><dt>cible</dt><dd><span class="insec">prod /</span> <span class="insec">eu-west-3</span></dd></div>
+                  </dl>
+                </div>
+
+                <!-- Data -->
+                <div class="t-vue" role="tabpanel" id="p-data" aria-labelledby="o-data" tabindex="0">
+                  <ol class="t-pipeline" aria-label="Étapes de la chaîne de données">
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>extract</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>staging</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>marts</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>tests</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>refresh</span><span class="vh">réussi</span></li>
+                  </ol>
+                  <div class="t-progres" aria-hidden="true"><i></i></div>
+                  <div class="t-term" data-term tabindex="0" role="group" aria-label="Journal Data">
+                    <p data-cmd><span class="p">$</span> dbt run --target prod</p>
+                    <p class="o">staging.stg_commandes ........ OK</p>
+                    <p class="o">marts.fct_ventes ............. OK</p>
+                    <p><strong>Completed: 42 models, 0 error.</strong></p>
+                    <p data-cmd><span class="p">$</span> dbt source freshness</p>
+                    <p class="s">erp.commandes: freshness 3 min</p>
+                    <p class="s">Power BI refresh: succeeded</p>
+                  </div>
+                  <dl class="t-mesures">
+                    <div><dt>dbt run</dt><dd><b data-compte="42">42</b> models</dd></div>
+                    <div><dt>freshness</dt><dd><b data-compte="3">3</b> min</dd></div>
+                    <div><dt>Power BI</dt><dd>refresh ok</dd></div>
+                  </dl>
+                </div>
+
+                <!-- Agent -->
+                <div class="t-vue" role="tabpanel" id="p-agent" aria-labelledby="o-agent" tabindex="0">
+                  <ol class="t-pipeline" aria-label="Étapes de l'agent">
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>ingest</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>retrieve</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>answer</span><span class="vh">réussi</span></li>
+                    <li class="ok"><svg aria-hidden="true"><use href="#i-ok"/></svg><span>eval</span><span class="vh">réussi</span></li>
+                    <li class="attente"><svg aria-hidden="true"><use href="#i-attente"/></svg><span>approve</span><span class="vh">en attente de validation</span></li>
+                  </ol>
+                  <div class="t-progres" aria-hidden="true"><i></i></div>
+                  <div class="t-term" data-term tabindex="0" role="group" aria-label="Journal Agent">
+                    <p data-cmd><span class="p">&gt;</span> Quel préavis pour résilier le contrat type&nbsp;?</p>
+                    <p class="o">retrieve: 4 passages, droits du demandeur appliqués</p>
+                    <p><strong>Trois mois avant l'échéance. [1]</strong></p>
+                    <p class="o">[1] contrats/modele-maintenance.pdf, p. 4</p>
+                    <p data-cmd><span class="p">&gt;</span> Envoie la résiliation au fournisseur.</p>
+                    <p class="w">action: send_email, human approval required</p>
+                    <p class="o">brouillon prêt, en attente d'un responsable</p>
+                  </div>
+                  <dl class="t-mesures">
+                    <div><dt>RAG</dt><dd><b data-compte="1.2" data-decimales="1">1,2</b> k docs</dd></div>
+                    <div><dt>eval</dt><dd><b data-compte="94">94</b> %</dd></div>
+                    <div class="alerte"><dt>action</dt><dd>human approval required</dd></div>
+                  </dl>
+                </div>
+              </div>
+
+              <div class="t-commandes">
+                <button type="button" class="t-btn t-btn-plein t-lancer" data-mission data-aimant>
+                  <svg width="14" height="14" aria-hidden="true" data-mission-icone><use href="#i-lecture"/></svg>
+                  <span data-mission-libelle>Lancer une mission</span>
+                </button>
+                <div class="t-copies" role="group" aria-label="Copier depuis la console">
+                  <button type="button" class="t-btn t-btn-contour" data-copier="commandes" aria-label="Copier les commandes"><svg width="14" height="14" aria-hidden="true"><use href="#i-copie"/></svg><span>commandes</span></button>
+                  <button type="button" class="t-btn t-btn-contour" data-copier="journal" aria-label="Copier le log"><svg width="14" height="14" aria-hidden="true"><use href="#i-copie"/></svg><span>log</span></button>
+                </div>
+                <p class="t-mission-etat" data-mission-etat aria-live="polite">Mission d'exemple en 5 étapes, environ 3 secondes.</p>
+              </div>
+
+              <div class="t-console-pied">
+                <div class="t-signal" aria-hidden="true"><i></i><svg width="30" height="26" viewBox="0 0 29 25"><path d="M0 16.5L2.75 24.5H4.75L8.75 .5H11.25L14.5 16.5H29"/></svg><i></i></div>
+                <p>Exemple illustratif : valeurs fictives, aucune commande exécutée.</p>
+              </div>
+            </div>
+            <ul class="t-statuts" aria-label="Domaines couverts">
+              <li style="--dom:var(--bleu)">FDE embarqué</li>
+              <li style="--dom:var(--cyan)">IaC</li>
+              <li style="--dom:var(--cyan)">CI/CD</li>
+              <li style="--dom:var(--violet)">Data</li>
+              <li style="--dom:var(--violet)">IA</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 2. QUATRE FAÇONS D'INTERVENIR =============== -->
+      <section class="t-section" id="t-interventions" aria-labelledby="h-interventions">
+        <div class="t-rail">
+          <div class="t-entete">
+            <h2 id="h-interventions">Quatre façons d'intervenir</h2>
+            <p>Prenez un seul chantier ou les quatre. Un même interlocuteur, des livrables nommés à l'avance.</p>
+            <p class="t-meta">4 interventions / 16 livrables</p>
+          </div>
+
+          <div class="t-piliers">
+            <article class="t-pilier" data-incline id="t-delivery" aria-labelledby="h-delivery" style="--dom:var(--bleu)">
+              <p class="t-label"><i aria-hidden="true"></i>Delivery &amp; FDE</p>
+              <h3 id="h-delivery">Un senior dans votre équipe, pas un comité.</h3>
+              <p class="t-declencheur"><span>quand</span> La feuille de route existe, personne n'a le temps de la tenir.</p>
+              <dl class="t-lots">
+                <div><dt>Cadrage</dt><dd>Périmètre, risques, critères de succès écrits.</dd></div>
+                <div><dt>Architecture</dt><dd>Choix argumentés et consignés en ADR.</dd></div>
+                <div><dt>Delivery</dt><dd>Incréments, démonstrations, code review.</dd></div>
+                <div><dt>Transfert</dt><dd>Documentation et passation à votre équipe.</dd></div>
+              </dl>
+              <a class="t-lien" href="#t-contact" data-besoin="Delivery &amp; FDE">Parler delivery <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+
+            <article class="t-pilier" data-incline id="t-platform" aria-labelledby="h-platform" style="--dom:var(--cyan)">
+              <p class="t-label"><i aria-hidden="true"></i>DevOps &amp; Platform</p>
+              <h3 id="h-platform">Des déploiements reproductibles, observables, réversibles.</h3>
+              <p class="t-declencheur"><span>quand</span> Une mise en production dépend d'une seule personne.</p>
+              <dl class="t-lots">
+                <div><dt>IaC</dt><dd>Terraform et Ansible, environnements identiques.</dd></div>
+                <div><dt>CI/CD</dt><dd>Build, tests, déploiement, retour arrière.</dd></div>
+                <div><dt>Kubernetes</dt><dd>Helm, GitOps, seulement si le besoin le justifie.</dd></div>
+                <div><dt>Observabilité</dt><dd>Métriques, journaux, alertes utiles.</dd></div>
+              </dl>
+              <a class="t-lien" href="#t-contact" data-besoin="DevOps &amp; Platform">Parler plateforme <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+
+            <article class="t-pilier" data-incline id="t-data-ai" aria-labelledby="h-data-ai" style="--dom:var(--violet)">
+              <p class="t-label"><i aria-hidden="true"></i>Data &amp; AI</p>
+              <h3 id="h-data-ai">Des données propres, des modèles utiles, des agents sous contrôle.</h3>
+              <p class="t-declencheur"><span>quand</span> Deux services présentent deux chiffres différents.</p>
+              <dl class="t-lots">
+                <div><dt>Entrepôt</dt><dd>Sources reliées, couches raw, staging, marts.</dd></div>
+                <div><dt>Modélisation</dt><dd>Définitions partagées, tests à chaque run.</dd></div>
+                <div><dt>Power BI</dt><dd>Modèle sémantique, rapports, rafraîchissement.</dd></div>
+                <div><dt>RAG et agents</dt><dd>Sources citées, évaluation, validation humaine.</dd></div>
+              </dl>
+              <a class="t-lien" href="#t-contact" data-besoin="Data &amp; AI">Parler data et IA <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+
+            <article class="t-pilier" data-incline id="t-automatisation" aria-labelledby="h-automatisation" style="--dom:var(--orange)">
+              <p class="t-label"><i aria-hidden="true"></i>Automatisation</p>
+              <h3 id="h-automatisation">Moins de tâches manuelles, plus de temps utile.</h3>
+              <p class="t-declencheur"><span>quand</span> La même donnée est ressaisie d'un outil à l'autre.</p>
+              <dl class="t-lots">
+                <div><dt>n8n</dt><dd>Workflows versionnés, erreurs notifiées.</dd></div>
+                <div><dt>RPA</dt><dd>Pour les logiciels sans API, en dernier recours.</dd></div>
+                <div><dt>Scripts</dt><dd>Python, TypeScript, Go : testés et relus.</dd></div>
+                <div><dt>Intégrations</dt><dd>API et webhooks entre vos applications.</dd></div>
+              </dl>
+              <a class="t-lien" href="#t-contact" data-besoin="Automatisation">Parler automatisation <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 3. LA STACK =============== -->
+      <section class="t-section" id="t-stack" aria-labelledby="h-stack">
+        <div class="t-rail">
+          <div class="t-entete">
+            <h2 id="h-stack">La stack</h2>
+            <p>Nous partons de ce que vous avez déjà. Ces noms décrivent des savoir-faire : ni partenariat, ni certification, ni référence client.</p>
+            <p class="t-meta">7 familles / 39 savoir-faire</p>
+          </div>
+
+          <div class="t-filtres" role="group" aria-label="Filtrer par famille">
+            <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>
+            <button type="button" data-filtre="cloud" aria-pressed="false" style="--dom:var(--texte-2)">Cloud</button>
+            <button type="button" data-filtre="iac" aria-pressed="false" style="--dom:var(--cyan)">IaC</button>
+            <button type="button" data-filtre="cicd" aria-pressed="false" style="--dom:var(--bleu)">CI/CD</button>
+            <button type="button" data-filtre="conteneurs" aria-pressed="false" style="--dom:var(--cyan)">Conteneurs</button>
+            <button type="button" data-filtre="data" aria-pressed="false" style="--dom:var(--violet)">Data</button>
+            <button type="button" data-filtre="ia" aria-pressed="false" style="--dom:var(--violet)">IA</button>
+            <button type="button" data-filtre="auto" aria-pressed="false" style="--dom:var(--orange)">Automatisation</button>
+          </div>
+          <div class="t-stack-etat">
+            <p id="filtre-etat" aria-live="polite"><b data-nombre>39</b> / 39 <span data-quoi>savoir-faire affichés</span></p>
+            <p class="t-aide">Choisissez un outil : ses liens se dessinent.</p>
+          </div>
+
+          <div class="t-stackbloc" data-stack>
+            <div class="t-chaines">
+              <h3 class="t-sous">Chaînes de référence</h3>
+              <div class="t-chaine">
+                <p class="t-chaine-nom">application</p>
+                <ol aria-label="Chaîne applicative">
+                  <li data-couche="cicd"><b>Dépôt</b><span>Git, revue</span></li>
+                  <li data-couche="cicd"><b>CI</b><span>tests, artefacts</span></li>
+                  <li data-couche="cicd conteneurs"><b>Registre</b><span>images signées</span></li>
+                  <li data-couche="conteneurs"><b>GitOps</b><span>Argo CD, Helm</span></li>
+                  <li data-couche="conteneurs cloud iac"><b>Runtime</b><span>Kubernetes, VM</span></li>
+                  <li data-couche="iac conteneurs"><b>Observabilité</b><span>alertes, journaux</span></li>
+                </ol>
+              </div>
+              <div class="t-chaine">
+                <p class="t-chaine-nom">données et IA</p>
+                <ol aria-label="Chaîne de données et d'IA">
+                  <li data-couche="data auto"><b>Sources</b><span>ERP, CRM, fichiers</span></li>
+                  <li data-couche="data auto"><b>Ingestion</b><span>ETL/ELT, API</span></li>
+                  <li data-couche="data cloud"><b>Entrepôt</b><span>SQL, historique</span></li>
+                  <li data-couche="data"><b>Modèles</b><span>dbt, tests</span></li>
+                  <li data-couche="data"><b>BI</b><span>Power BI</span></li>
+                  <li data-couche="ia"><b>Assistant</b><span>RAG, garde-fous</span></li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="t-atlas">
+              <div class="t-familles" data-familles>
+                <svg class="t-liens" aria-hidden="true" focusable="false"></svg>
+                <ul class="t-couches">
+                  <li data-couche="cloud" style="--dom:var(--texte-2)">
+                    <div class="t-famille"><h3>Cloud</h3><p>Selon vos besoins et contraintes.</p></div>
+                    <ul><li data-outil="aws">AWS</li><li data-outil="azure">Azure</li><li data-outil="gcp">GCP</li><li data-outil="ovh">OVHcloud</li></ul>
+                  </li>
+                  <li data-couche="iac" style="--dom:var(--cyan)">
+                    <div class="t-famille"><h3>IaC</h3><p>Décrire les machines en code.</p></div>
+                    <ul><li data-outil="terraform">Terraform</li><li data-outil="ansible">Ansible</li><li data-outil="linux">Linux</li></ul>
+                  </li>
+                  <li data-couche="cicd" style="--dom:var(--bleu)">
+                    <div class="t-famille"><h3>CI/CD</h3><p>Livrer souvent, sans surprise.</p></div>
+                    <ul><li data-outil="jenkins">Jenkins</li><li data-outil="gitlab">GitLab CI</li><li data-outil="ghactions">GitHub Actions</li><li data-outil="trunk">Trunk-based</li><li data-outil="tests">tests</li><li data-outil="artefacts">artefacts</li></ul>
+                  </li>
+                  <li data-couche="conteneurs" style="--dom:var(--cyan)">
+                    <div class="t-famille"><h3>Conteneurs</h3><p>Le même paquet partout.</p></div>
+                    <ul><li data-outil="docker">Docker</li><li data-outil="kubernetes">Kubernetes</li><li data-outil="helm">Helm</li><li data-outil="argocd">Argo CD</li></ul>
+                  </li>
+                  <li data-couche="data" style="--dom:var(--violet)">
+                    <div class="t-famille"><h3>Data</h3><p>Une source de vérité testée.</p></div>
+                    <ul><li data-outil="postgresql">PostgreSQL</li><li data-outil="mysql">MySQL</li><li data-outil="sqlserver">SQL Server</li><li data-outil="dbt">dbt</li><li data-outil="airflow">Airflow</li><li data-outil="etl">ETL/ELT</li><li data-outil="modelisation">modélisation</li><li data-outil="powerbi">Power BI</li></ul>
+                  </li>
+                  <li data-couche="ia" style="--dom:var(--violet)">
+                    <div class="t-famille"><h3>IA</h3><p>Évaluer avant de déployer.</p></div>
+                    <ul><li data-outil="llm">LLM</li><li data-outil="rag">RAG</li><li data-outil="agents">agents</li><li data-outil="evaluation">évaluation</li><li data-outil="mlops">MLOps</li><li data-outil="gardefous">garde-fous</li><li data-outil="hitl">human-in-the-loop</li></ul>
+                  </li>
+                  <li data-couche="auto" style="--dom:var(--orange)">
+                    <div class="t-famille"><h3>Automatisation</h3><p>Relier ce qui existe.</p></div>
+                    <ul><li data-outil="n8n">n8n</li><li data-outil="rpa">RPA</li><li data-outil="python">Python</li><li data-outil="typescript">TypeScript</li><li data-outil="go">Go</li><li data-outil="api">API</li><li data-outil="webhooks">webhooks</li></ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="t-fiche-outil" id="fiche-outil" data-fiche role="region" aria-label="Fiche de l'outil">
+                <div data-fiche-vide>
+                  <p class="t-fiche-ref">fiche outil</p>
+                  <p class="t-fiche-attente">Aucun outil choisi. La fiche dit ce que nous en faisons chez vous et à quoi il se relie.</p>
+                </div>
+                <div data-fiche-pleine hidden>
+                  <div class="t-fiche-haut">
+                    <p class="t-fiche-ref" data-fiche-famille></p>
+                    <button type="button" class="t-btn t-btn-nu" data-fiche-fermer>Fermer</button>
+                  </div>
+                  <h3 data-fiche-nom></h3>
+                  <p class="t-fiche-label">ce qu'on en fait</p>
+                  <p data-fiche-usage></p>
+                  <p class="t-fiche-label" id="fiche-lies">se relie à</p>
+                  <ul class="t-fiche-liens" data-fiche-liens aria-labelledby="fiche-lies"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 4. CE QUE VOUS OBTENEZ =============== -->
+      <section class="t-section" id="t-livrables" aria-labelledby="h-livrables">
+        <div class="t-rail">
+          <div class="t-entete">
+            <h2 id="h-livrables">Ce que vous obtenez</h2>
+            <p>Des fichiers que votre équipe peut lire, exécuter et reprendre. Ouvrez-les : les extraits sont des exemples de forme.</p>
+            <p class="t-meta">6 artefacts / dans vos dépôts et vos comptes</p>
+          </div>
+
+          <div class="t-artefacts">
+            <!-- 1. dépôt IaC -->
+            <article class="t-art a-iac" id="t-art-iac" style="--dom:var(--cyan)" aria-labelledby="h-art-iac">
+              <div class="t-art-barre"><span>infra/</span><span class="t-badge">exemple</span></div>
+              <div class="t-art-boite">
+                <div class="t-art-corps t-iac" data-iac>
+                  <ul class="t-arbre" aria-label="Fichiers du dépôt">
+                    <li><span class="dossier">terraform/envs/</span>
+                      <ul><li data-fichier="prod" class="courant">prod/main.tf</li><li data-fichier="staging">staging/main.tf</li></ul>
+                    </li>
+                    <li><span class="dossier">terraform/modules/</span>
+                      <ul><li data-fichier="cluster">cluster/main.tf</li><li data-fichier="database">database/main.tf</li></ul>
+                    </li>
+                    <li><span class="dossier">ansible/</span>
+                      <ul><li data-fichier="ansible">site.yml</li></ul>
+                    </li>
+                    <li data-fichier="readme">README.md</li>
+                  </ul>
+                  <div class="t-editeur">
+                    <div class="t-editeur-barre">
+                      <p data-chemin-courant>terraform/envs/prod/main.tf</p>
+                      <button type="button" class="t-btn t-btn-contour" data-copier-fichier><svg width="14" height="14" aria-hidden="true"><use href="#i-copie"/></svg><span>Copier</span></button>
+                    </div>
+<pre class="t-code t-num t-fichier actif" id="t-f-prod" data-chemin="terraform/envs/prod/main.tf" tabindex="0" role="group" aria-label="Contenu de terraform/envs/prod/main.tf"><code><span class="l"><span class="k">module</span> <span class="v">"cluster"</span> {</span>
+<span class="l">  source = <span class="v">"../../modules/cluster"</span></span>
+<span class="l">  env    = <span class="v">"prod"</span></span>
+<span class="l">  region = <span class="v">"eu-west-3"</span></span>
+<span class="l">  nodes  = <span class="n">3</span></span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l"><span class="k">module</span> <span class="v">"database"</span> {</span>
+<span class="l">  source = <span class="v">"../../modules/database"</span></span>
+<span class="l">  env    = <span class="v">"prod"</span></span>
+<span class="l">  backup_retention_days = <span class="n">14</span></span>
+<span class="l">}</span></code></pre>
+<pre class="t-code t-num t-fichier" id="t-f-staging" data-chemin="terraform/envs/staging/main.tf" tabindex="0" role="group" aria-label="Contenu de terraform/envs/staging/main.tf"><code><span class="l"><span class="k">module</span> <span class="v">"cluster"</span> {</span>
+<span class="l">  source = <span class="v">"../../modules/cluster"</span></span>
+<span class="l">  env    = <span class="v">"staging"</span></span>
+<span class="l">  region = <span class="v">"eu-west-3"</span></span>
+<span class="l">  nodes  = <span class="n">2</span></span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l"><span class="k">module</span> <span class="v">"database"</span> {</span>
+<span class="l">  source = <span class="v">"../../modules/database"</span></span>
+<span class="l">  env    = <span class="v">"staging"</span></span>
+<span class="l">  backup_retention_days = <span class="n">3</span></span>
+<span class="l">}</span></code></pre>
+<pre class="t-code t-num t-fichier" id="t-f-cluster" data-chemin="terraform/modules/cluster/main.tf" tabindex="0" role="group" aria-label="Contenu de terraform/modules/cluster/main.tf"><code><span class="l"><span class="k">variable</span> <span class="v">"env"</span>    { type = string }</span>
+<span class="l"><span class="k">variable</span> <span class="v">"region"</span> { type = string }</span>
+<span class="l"><span class="k">variable</span> <span class="v">"nodes"</span>  { type = number }</span>
+<span class="l"></span>
+<span class="l"><span class="k">locals</span> {</span>
+<span class="l">  name = <span class="v">"app-${var.env}"</span></span>
+<span class="l">  tags = {</span>
+<span class="l">    env     = var.env</span>
+<span class="l">    managed = <span class="v">"terraform"</span></span>
+<span class="l">  }</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l"><span class="k">output</span> <span class="v">"name"</span> { value = local.name }</span></code></pre>
+<pre class="t-code t-num t-fichier" id="t-f-database" data-chemin="terraform/modules/database/main.tf" tabindex="0" role="group" aria-label="Contenu de terraform/modules/database/main.tf"><code><span class="l"><span class="k">variable</span> <span class="v">"env"</span> { type = string }</span>
+<span class="l"></span>
+<span class="l"><span class="k">variable</span> <span class="v">"backup_retention_days"</span> {</span>
+<span class="l">  type = number</span>
+<span class="l">  <span class="k">validation</span> {</span>
+<span class="l">    condition     = var.backup_retention_days &gt;= <span class="n">3</span></span>
+<span class="l">    error_message = <span class="v">"Trois jours au minimum."</span></span>
+<span class="l">  }</span>
+<span class="l">}</span></code></pre>
+<pre class="t-code t-num t-fichier" id="t-f-ansible" data-chemin="ansible/site.yml" tabindex="0" role="group" aria-label="Contenu de ansible/site.yml"><code><span class="l">- <span class="k">name</span>: socle des serveurs</span>
+<span class="l">  <span class="k">hosts</span>: app</span>
+<span class="l">  <span class="k">become</span>: true</span>
+<span class="l">  <span class="k">tasks</span>:</span>
+<span class="l">    - <span class="k">name</span>: mises à jour de sécurité</span>
+<span class="l">      <span class="k">ansible.builtin.apt</span>:</span>
+<span class="l">        <span class="k">upgrade</span>: safe</span>
+<span class="l">        <span class="k">update_cache</span>: true</span>
+<span class="l">    - <span class="k">name</span>: pas de mot de passe en SSH</span>
+<span class="l">      <span class="k">ansible.builtin.lineinfile</span>:</span>
+<span class="l">        <span class="k">path</span>: /etc/ssh/sshd_config</span>
+<span class="l">        <span class="k">line</span>: PasswordAuthentication no</span></code></pre>
+<pre class="t-code t-num t-fichier" id="t-f-readme" data-chemin="README.md" tabindex="0" role="group" aria-label="Contenu de README.md"><code><span class="l"><span class="k"># infra</span></span>
+<span class="l"></span>
+<span class="l"><span class="k">## Reprendre</span></span>
+<span class="l">1. Lire envs/prod/main.tf</span>
+<span class="l">2. terraform init</span>
+<span class="l">3. terraform plan -out=prod.tfplan</span>
+<span class="l">4. Relire le plan à deux</span>
+<span class="l">5. terraform apply prod.tfplan</span>
+<span class="l"></span>
+<span class="l"><span class="k">## Secrets</span></span>
+<span class="l">Aucun secret dans ce dépôt.</span></code></pre>
+                  </div>
+                </div>
+                <div class="t-art-pied"><h3 id="h-art-iac">Un dépôt IaC</h3><p>Modules réutilisables, un dossier par environnement, un README pour reprendre.</p></div>
+              </div>
+            </article>
+
+            <!-- 2. pipeline -->
+            <article class="t-art a-ci" id="t-art-pipeline" style="--dom:var(--bleu)" aria-labelledby="h-art-ci">
+              <div class="t-art-barre"><span>.gitlab-ci.yml</span><span class="t-etat attente" data-ci-badge><svg aria-hidden="true"><use href="#i-attente"/></svg><span>deploy manuel</span></span></div>
+              <div class="t-art-boite">
+                <div class="t-art-corps t-ci" data-ci>
+                  <ol class="t-jobs" aria-label="Étapes de l'exécution 482, exemple">
+                    <li data-job="lint" data-etat="ok"><b>lint</b><span class="t-job-etat">passed</span><span class="t-job-duree">48 s</span></li>
+                    <li data-job="build" data-etat="ok"><b>build</b><span class="t-job-etat">passed</span><span class="t-job-duree">2 min 04</span></li>
+                    <li data-job="test" data-etat="ok"><b>test</b><span class="t-job-etat">passed</span><span class="t-job-duree">3 min 41</span></li>
+                    <li data-job="deploy" data-etat="attente"><b>deploy</b><span class="t-job-etat">manual</span><span class="t-job-duree">en attente</span></li>
+                  </ol>
+                  <p class="t-ci-global" data-ci-global role="status">Exécution #482 (exemple) : 3 étapes réussies, le déploiement attend une validation.</p>
+                  <div class="t-ci-journaux">
+                    <pre class="t-log" data-log="lint" tabindex="0" role="group" aria-label="Journal de lint, exemple">$ make lint
+terraform fmt -check ........ ok
+ruff check src ............. ok
+Job succeeded</pre>
+                    <pre class="t-log" data-log="build" tabindex="0" role="group" aria-label="Journal de build, exemple">$ docker build -t "$IMAGE" .
+exporting layers ........... done
+$ docker push "$IMAGE"
+Job succeeded</pre>
+                    <pre class="t-log" data-log="test" tabindex="0" role="group" aria-label="Journal de test, exemple">$ make test
+unit ....................... ok
+integration ................ ok
+Job succeeded</pre>
+                    <pre class="t-log actif" data-log="deploy" tabindex="0" role="group" aria-label="Journal de deploy, exemple">environment: production
+when: manual
+En attente : une personne doit
+déclencher le déploiement.</pre>
+                  </div>
+                  <div class="t-ci-actions">
+                    <button type="button" class="t-btn t-btn-contour" data-ci-approuver>Approuver le déploiement (démo)</button>
+                    <button type="button" class="t-btn t-btn-nu" data-ci-reinit hidden>Réinitialiser</button>
+                    <button type="button" class="t-btn t-btn-nu" data-copier-bloc="journal" aria-label="Copier le journal"><svg width="14" height="14" aria-hidden="true"><use href="#i-copie"/></svg><span>journal</span></button>
+                  </div>
+<div class="t-bloc-code t-bloc-yaml">
+<div class="t-editeur-barre"><p>.gitlab-ci.yml</p><button type="button" class="t-btn t-btn-contour" data-copier-bloc="t-yaml" aria-label="Copier le fichier .gitlab-ci.yml"><svg width="14" height="14" aria-hidden="true"><use href="#i-copie"/></svg><span>Copier</span></button></div>
+<pre id="t-yaml" class="t-code t-num t-yaml" tabindex="0" role="group" aria-label="Fichier .gitlab-ci.yml d'exemple"><code><span class="l"><span class="k">stages</span>: [lint, build, test, deploy]</span>
+<span class="l"><span class="k">variables</span>:</span>
+<span class="l">  <span class="k">IMAGE</span>: <span class="v">"$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"</span></span>
+<span class="l"></span>
+<span class="l" data-bloc="lint"><span class="k">lint</span>:</span>
+<span class="l" data-bloc="lint">  <span class="k">stage</span>: lint</span>
+<span class="l" data-bloc="lint">  <span class="k">script</span>:</span>
+<span class="l" data-bloc="lint">    - make lint</span>
+<span class="l"></span>
+<span class="l" data-bloc="build"><span class="k">build</span>:</span>
+<span class="l" data-bloc="build">  <span class="k">stage</span>: build</span>
+<span class="l" data-bloc="build">  <span class="k">script</span>:</span>
+<span class="l" data-bloc="build">    - docker build -t <span class="v">"$IMAGE"</span> .</span>
+<span class="l" data-bloc="build">    - docker push <span class="v">"$IMAGE"</span></span>
+<span class="l"></span>
+<span class="l" data-bloc="test"><span class="k">test</span>:</span>
+<span class="l" data-bloc="test">  <span class="k">stage</span>: test</span>
+<span class="l" data-bloc="test">  <span class="k">script</span>:</span>
+<span class="l" data-bloc="test">    - make test</span>
+<span class="l"></span>
+<span class="l" data-bloc="deploy"><span class="k">deploy</span>:</span>
+<span class="l" data-bloc="deploy">  <span class="k">stage</span>: deploy</span>
+<span class="l" data-bloc="deploy">  <span class="k">environment</span>: production</span>
+<span class="l" data-bloc="deploy">  <span class="k">script</span>:</span>
+<span class="l" data-bloc="deploy">    - helm upgrade --install api ./chart</span>
+<span class="l" data-bloc="deploy">        --set image=<span class="v">"$IMAGE"</span> --atomic</span>
+<span class="l" data-bloc="deploy">  <span class="k">rules</span>:</span>
+<span class="l" data-bloc="deploy">    - <span class="k">if</span>: $CI_COMMIT_BRANCH == <span class="v">"main"</span></span>
+<span class="l" data-bloc="deploy">      <span class="k">when</span>: manual<span class="c">   # validation humaine</span></span></code></pre>
+</div>
+                </div>
+                <div class="t-art-pied"><h3 id="h-art-ci">Un pipeline</h3><p>Lint, build, test, déploiement. La production attend une validation explicite.</p></div>
+              </div>
+            </article>
+
+            <!-- 3. entrepôt -->
+            <article class="t-art a-dwh" id="t-art-donnees" style="--dom:var(--violet)" aria-labelledby="h-art-dwh">
+              <div class="t-art-barre"><span>warehouse / lineage</span><span class="t-etat ok"><svg aria-hidden="true"><use href="#i-ok"/></svg>tests ok</span></div>
+              <div class="t-art-boite">
+                <div class="t-art-corps">
+                  <div class="t-schema" data-schema>
+                    <svg class="t-schema-liens" aria-hidden="true" focusable="false"></svg>
+                    <ol class="t-schema-couches" aria-label="Couches de l'entrepôt">
+                      <li><p>raw</p><ul><li data-noeud="erp_commandes">erp_<wbr>commandes</li><li data-noeud="crm_comptes">crm_<wbr>comptes</li><li data-noeud="compta_ecritures">compta_<wbr>ecritures</li></ul><span>copie fidèle</span></li>
+                      <li><p>staging</p><ul><li data-noeud="stg_commandes">stg_<wbr>commandes</li><li data-noeud="stg_comptes">stg_<wbr>comptes</li><li data-noeud="stg_ecritures">stg_<wbr>ecritures</li></ul><span>typé, dédoublonné</span></li>
+                      <li><p>marts</p><ul><li data-noeud="fct_ventes">fct_<wbr>ventes</li><li data-noeud="dim_client">dim_<wbr>client</li><li data-noeud="fct_marge">fct_<wbr>marge</li></ul><span>défini avec le métier</span></li>
+                    </ol>
+                  </div>
+                  <ul class="t-legende" aria-label="Légende">
+                    <li><i class="l-fin" aria-hidden="true"></i>alimente</li>
+                    <li><i class="l-fort" aria-hidden="true"></i>lignage de la table choisie</li>
+                  </ul>
+                  <div class="t-noeud-detail" data-noeud-detail aria-live="polite">
+                    <p class="t-noeud-nom">lignage</p>
+                    <p>Choisissez une table : ce qui l'alimente et ce qu'elle alimente s'allument.</p>
+                  </div>
+                  <div class="t-bloc-code">
+                  <div class="t-editeur-barre"><p>models/schema.yml</p><button type="button" class="t-btn t-btn-contour" data-copier-bloc="t-dbt" aria-label="Copier l'extrait de tests dbt"><svg width="14" height="14" aria-hidden="true"><use href="#i-copie"/></svg><span>Copier</span></button></div>
+                  <pre id="t-dbt" class="t-code" tabindex="0" role="group" aria-label="Extrait de tests dbt"><code><span class="k">models</span>:
+  - <span class="k">name</span>: fct_ventes
+    <span class="k">columns</span>:
+      - <span class="k">name</span>: commande_id
+        <span class="k">data_tests</span>: [unique, not_null]</code></pre>
+                  </div>
+                </div>
+                <div class="t-art-pied"><h3 id="h-art-dwh">Un entrepôt</h3><p>Trois couches lisibles, des tests et une fraîcheur surveillée.</p></div>
+              </div>
+            </article>
+
+            <!-- 4. dashboard -->
+            <article class="t-art a-bi" id="t-art-dashboard" style="--dom:var(--violet)" aria-labelledby="h-art-bi">
+              <div class="t-art-barre"><span>Power BI / suivi des chargements</span><span class="t-badge">exemple</span></div>
+              <div class="t-art-boite">
+                <div class="t-art-corps t-bi" data-bi>
+                  <dl class="t-tuiles">
+                    <div><dt>Fraîcheur</dt><dd>3 min</dd><dd class="t-mini" aria-hidden="true"><svg viewBox="0 0 80 20" preserveAspectRatio="none"><path d="M0 6L13 10L27 8L40 14L53 9L67 13L80 12"/></svg></dd></div>
+                    <div><dt>Tests réussis</dt><dd>118/118</dd><dd class="t-mini" aria-hidden="true"><svg viewBox="0 0 80 20" preserveAspectRatio="none"><path d="M0 14L13 14L27 10L40 10L53 7L67 7L80 4"/></svg></dd></div>
+                    <div><dt>Dernier refresh</dt><dd>06:00</dd><dd class="t-mini t-jours" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></dd></div>
+                  </dl>
+                  <figure class="t-graphe">
+                    <figcaption>Durée du chargement quotidien, en minutes, 14 jours (exemple)</figcaption>
+                    <div class="t-trace" role="img" aria-label="Courbe fictive : la durée varie entre 11 et 18 minutes sur 14 jours, 12 minutes le dernier jour.">
+                      <p class="y" aria-hidden="true"><span>20</span><span>15</span><span>10</span></p>
+                      <div class="zone" data-zone>
+                        <svg viewBox="0 0 364 80" preserveAspectRatio="none" aria-hidden="true">
+                          <path class="grille" d="M0 .5H364M0 40H364M0 79.5H364"/>
+                          <g class="serie">
+                            <path class="aire" d="M0 56L28 48L56 64L84 40L112 48L140 16L168 32L196 56L224 48L252 64L280 72L308 56L336 48L364 64V80H0Z"/>
+                            <path class="courbe" d="M0 56L28 48L56 64L84 40L112 48L140 16L168 32L196 56L224 48L252 64L280 72L308 56L336 48L364 64"/>
+                          </g>
+                        </svg>
+                        <i class="repere" aria-hidden="true"></i>
+                        <i class="point" aria-hidden="true"></i>
+                      </div>
+                      <p class="x" aria-hidden="true"><span>J-13</span><span>J</span></p>
+                    </div>
+                    <div class="t-lecteur">
+                      <label for="t-jour">Jour lu</label>
+                      <input type="range" id="t-jour" min="0" max="13" step="1" value="13" aria-valuetext="J : 12 minutes, exemple">
+                      <output for="t-jour" data-lecture>J : 12 min</output>
+                    </div>
+                  </figure>
+                  <p class="t-barres-titre" id="barres-titre">Lignes rejetées par source (exemple)</p>
+                  <ul class="t-barres" aria-labelledby="barres-titre">
+                    <li><span>ERP</span><i style="--v:64%"></i><b>32</b></li>
+                    <li><span>CRM</span><i style="--v:22%"></i><b>11</b></li>
+                    <li><span>Compta</span><i style="--v:8%"></i><b>4</b></li>
+                  </ul>
+                </div>
+                <div class="t-art-pied"><h3 id="h-art-bi">Un dashboard</h3><p>Des indicateurs définis une fois, rafraîchis à heure connue, avec leurs rejets visibles.</p></div>
+              </div>
+            </article>
+
+            <!-- 5. agent -->
+            <article class="t-art a-agent" id="t-art-agent" style="--dom:var(--violet)" aria-labelledby="h-art-agent">
+              <div class="t-art-barre"><span>agent / conversation</span><span class="t-badge">démo</span></div>
+              <div class="t-art-boite">
+                <div class="t-art-corps">
+                  <ol class="t-flux" aria-label="Flux de l'agent">
+                    <li><b>ingest</b><span>documents, droits</span></li>
+                    <li><b>retrieve</b><span>passages cités</span></li>
+                    <li><b>answer</b><span>ou refus motivé</span></li>
+                    <li><b>eval</b><span>jeu de questions</span></li>
+                  </ol>
+                  <div class="t-agent">
+                    <div class="t-conv" data-conversation>
+                      <ol class="t-messages" aria-label="Conversation de démonstration" data-messages>
+                        <li class="moi"><span class="vh">Vous : </span><p>Quel préavis pour résilier le contrat type&nbsp;?</p></li>
+                        <li class="lui"><span class="vh">Assistant : </span><p>Trois mois avant l'échéance. [1]</p><p class="src">[1] contrats/modele-maintenance.pdf, p. 4</p></li>
+                        <li class="moi"><span class="vh">Vous : </span><p>Envoie la résiliation au fournisseur.</p></li>
+                        <li class="lui attente"><span class="vh">Assistant : </span><p>Brouillon prêt. L'envoi attend votre validation.</p><p class="src">action: send_email, human approval required</p></li>
+                      </ol>
+                      <ol class="t-messages t-suite" data-suite aria-live="polite" aria-label="Suite de la démonstration"></ol>
+                      <div class="t-conv-actions">
+                        <button type="button" class="t-btn t-btn-plein" data-agent="approuver">Approuver</button>
+                        <button type="button" class="t-btn t-btn-contour" data-agent="preciser">Demander une précision</button>
+                        <button type="button" class="t-btn t-btn-nu" data-agent="reprendre" hidden>Recommencer</button>
+                      </div>
+                      <p class="t-demo">Démo : réponses écrites à l'avance, aucun message n'est envoyé.</p>
+                    </div>
+                    <div class="t-garde">
+                      <p class="t-sous">Garde-fous</p>
+                      <dl class="t-regles">
+                        <div><dt>sources</dt><dd>citation obligatoire, sinon pas de réponse</dd></div>
+                        <div><dt>accès</dt><dd>les droits du demandeur s'appliquent à la recherche</dd></div>
+                        <div><dt>actions</dt><dd>tout envoi ou écriture attend une personne</dd></div>
+                        <div><dt>journal</dt><dd>question, passages, réponse, version du modèle</dd></div>
+                        <div><dt>seuil</dt><dd>note d'évaluation minimale, fixée avec vous</dd></div>
+                      </dl>
+                      <p class="t-sous t-eval-titre">Évaluation, exemple</p>
+                      <dl class="t-eval">
+                        <div><dt>réponses justes</dt><dd>47 / 50</dd></div>
+                        <div><dt>sources exactes</dt><dd>50 / 50</dd></div>
+                        <div><dt>refus attendus</dt><dd>6 / 6</dd></div>
+                      </dl>
+                    </div>
+                  </div>
+                </div>
+                <div class="t-art-pied"><h3 id="h-art-agent">Un agent</h3><p>Un assistant dont on peut relire chaque réponse et mesurer la qualité.</p></div>
+              </div>
+            </article>
+
+            <!-- 6. documentation -->
+            <article class="t-art a-doc" id="t-art-doc" style="--dom:var(--bleu)" aria-labelledby="h-art-doc">
+              <div class="t-art-barre"><span>docs/</span><span class="t-badge">exemple</span></div>
+              <div class="t-art-boite">
+                <div class="t-art-corps t-documentation" data-doc>
+                  <nav class="t-sommaire" aria-label="Sommaire de la documentation d'exemple">
+                    <ol>
+                      <li><a href="#t-doc-restaurer" aria-current="true">Restaurer la base</a></li>
+                      <li><a href="#t-doc-gitops">Décision GitOps</a></li>
+                      <li><a href="#t-doc-retour">Retour arrière</a></li>
+                      <li><a href="#t-doc-passation">Passation</a></li>
+                    </ol>
+                  </nav>
+                  <div class="t-feuillet" data-feuillet tabindex="0" role="group" aria-label="Documentation d'exemple, à faire défiler">
+                    <div class="t-chapitre" id="t-doc-restaurer">
+                      <p class="t-doc-ref">runbooks/RB-004.md</p>
+                      <h4>Restaurer la base de production</h4>
+                      <ol><li>Geler les écritures.</li><li>Choisir la sauvegarde et la noter.</li><li>Restaurer sur une instance neuve.</li><li>Vérifier, puis basculer.</li></ol>
+                      <p>Après : noter l'heure, la sauvegarde utilisée et qui a validé.</p>
+                    </div>
+                    <div class="t-chapitre" id="t-doc-gitops">
+                      <p class="t-doc-ref">adr/007-gitops.md</p>
+                      <h4>Déployer par GitOps avec Argo CD</h4>
+                      <p><span>statut</span> accepté</p>
+                      <p><span>motif</span> l'état voulu est relu avant d'être appliqué</p>
+                      <p><span>écarté</span> le déploiement à la main depuis un poste</p>
+                      <p><span>coût</span> un outil de plus à opérer et à mettre à jour</p>
+                    </div>
+                    <div class="t-chapitre" id="t-doc-retour">
+                      <p class="t-doc-ref">runbooks/RB-002.md</p>
+                      <h4>Revenir à la version précédente</h4>
+                      <ol><li>Identifier la dernière version saine.</li><li>Revenir en arrière dans le dépôt GitOps.</li><li>Attendre la synchronisation.</li><li>Rejouer les vérifications.</li></ol>
+                      <p>Les migrations de base ont leur propre procédure.</p>
+                    </div>
+                    <div class="t-chapitre" id="t-doc-passation">
+                      <p class="t-doc-ref">passation.md</p>
+                      <h4>Reprise par votre équipe</h4>
+                      <ul class="t-cases">
+                        <li class="fait"><span class="vh">Fait : </span>accès à votre nom</li>
+                        <li class="fait"><span class="vh">Fait : </span>runbooks relus par vous</li>
+                        <li><span class="vh">À faire : </span>restauration jouée par vous</li>
+                        <li><span class="vh">À faire : </span>retour arrière joué par vous</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="t-art-pied"><h3 id="h-art-doc">Une documentation</h3><p>Runbooks, décisions d'architecture et liste de passation.</p></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 5. COMMENT ÇA SE PASSE =============== -->
+      <section class="t-section" id="t-methode" aria-labelledby="h-methode">
+        <div class="t-rail">
+          <div class="t-entete">
+            <h2 id="h-methode">Comment ça se passe</h2>
+            <p>Vous savez ce qui est livré, quand, et comment le reprendre.</p>
+            <p class="t-meta">4 étapes / une sortie possible après chacune</p>
+          </div>
+
+          <div class="t-methode" data-methode>
+            <div class="t-fil" aria-hidden="true"><i class="t-fil-trace"></i><i class="t-fil-point"></i></div>
+            <ol class="t-etapes">
+            <li class="t-etape ouverte">
+              <h3 data-etape-tete><span class="t-etape-n">01</span><span class="t-etape-nom">Cadrage</span><span class="t-etape-resume">1–2 semaines, à confirmer</span></h3>
+              <div class="t-etape-corps" id="t-etape-01">
+                <div class="t-etape-dedans">
+                  <div class="t-etape-bloc"><h4>Vous recevez</h4><ul class="recu"><li>état des lieux écrit</li><li>risques classés</li><li>critères de succès</li></ul></div>
+                  <div class="t-etape-bloc"><h4>Durée indicative</h4><p>1–2 semaines <a class="t-confirmer" href="#t-reserves" aria-label="Durée à confirmer, voir la note">à confirmer</a></p><h4>Nous faisons</h4><ul><li>audit du code, des serveurs, des données</li><li>entretiens avec les utilisateurs</li></ul></div>
+                  <div class="t-etape-bloc"><h4>Ce que vous voyez à la fin</h4><p>Un document qui dit ce qui existe et ce qui présente un risque.</p></div>
+                  <div class="t-etape-bloc"><h4>Comment vous le vérifiez</h4><p>Vous relisez les critères de succès, puis vous les validez ou non.</p></div>
+                  <p class="t-sortie"><span>on continue si</span> le périmètre et les critères sont validés.</p>
+                </div>
+              </div>
+            </li>
+            <li class="t-etape">
+              <h3 data-etape-tete><span class="t-etape-n">02</span><span class="t-etape-nom">Socle</span><span class="t-etape-resume">durée fixée au cadrage</span></h3>
+              <div class="t-etape-corps" id="t-etape-02">
+                <div class="t-etape-dedans">
+                  <div class="t-etape-bloc"><h4>Vous recevez</h4><ul class="recu"><li>dépôt IaC</li><li>pipeline qui passe</li><li>alertes de base</li></ul></div>
+                  <div class="t-etape-bloc"><h4>Durée indicative</h4><p>fixée au cadrage</p><h4>Nous faisons</h4><ul><li>IaC et environnements</li><li>CI/CD et observabilité</li></ul></div>
+                  <div class="t-etape-bloc"><h4>Ce que vous voyez à la fin</h4><p>Un environnement décrit dans votre dépôt et un pipeline qui passe.</p></div>
+                  <div class="t-etape-bloc"><h4>Comment vous le vérifiez</h4><p>Un déploiement et son retour arrière sont joués avant de continuer.</p></div>
+                  <p class="t-sortie"><span>on continue si</span> un déploiement et son retour arrière ont été joués.</p>
+                </div>
+              </div>
+            </li>
+            <li class="t-etape">
+              <h3 data-etape-tete><span class="t-etape-n">03</span><span class="t-etape-nom">Delivery</span><span class="t-etape-resume">par incréments</span></h3>
+              <div class="t-etape-corps" id="t-etape-03">
+                <div class="t-etape-dedans">
+                  <div class="t-etape-bloc"><h4>Vous recevez</h4><ul class="recu"><li>fonctionnalités en service</li><li>tests</li><li>ADR à jour</li></ul></div>
+                  <div class="t-etape-bloc"><h4>Durée indicative</h4><p>par incréments</p><h4>Nous faisons</h4><ul><li>incréments courts et démonstrations</li><li>code review à chaque changement</li></ul></div>
+                  <div class="t-etape-bloc"><h4>Ce que vous voyez à la fin</h4><p>La démonstration de chaque incrément.</p></div>
+                  <div class="t-etape-bloc"><h4>Comment vous le vérifiez</h4><p>Les pull requests, les tests et les ADR dans votre dépôt.</p></div>
+                  <p class="t-sortie"><span>on continue si</span> la démonstration répond aux critères fixés.</p>
+                </div>
+              </div>
+            </li>
+            <li class="t-etape">
+              <h3 data-etape-tete><span class="t-etape-n">04</span><span class="t-etape-nom">Transfert</span><span class="t-etape-resume">préparé dès le cadrage</span></h3>
+              <div class="t-etape-corps" id="t-etape-04">
+                <div class="t-etape-dedans">
+                  <div class="t-etape-bloc"><h4>Vous recevez</h4><ul class="recu"><li>runbooks</li><li>passation signée</li><li>réversibilité décrite</li></ul></div>
+                  <div class="t-etape-bloc"><h4>Durée indicative</h4><p>préparé dès le cadrage</p><h4>Nous faisons</h4><ul><li>formation sur votre système</li><li>exercices de reprise</li></ul></div>
+                  <div class="t-etape-bloc"><h4>Ce que vous voyez à la fin</h4><p>Votre équipe aux commandes, runbooks ouverts.</p></div>
+                  <div class="t-etape-bloc"><h4>Comment vous le vérifiez</h4><p>Votre équipe déploie et restaure elle-même.</p></div>
+                  <p class="t-sortie"><span>terminé quand</span> votre équipe déploie et restaure sans nous.</p>
+                </div>
+              </div>
+            </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 6. CAS D'USAGE =============== -->
+      <section class="t-section" id="t-cas" aria-labelledby="h-cas">
+        <div class="t-rail">
+          <div class="t-entete">
+            <h2 id="h-cas">Cas d'usage</h2>
+            <p>Quatre missions types, données à titre d'exemple. Ce ne sont pas des références clients.</p>
+            <p class="t-meta">4 missions types / avant, après, livrables</p>
+          </div>
+
+          <div class="t-casgrille">
+            <article class="t-cas" style="--dom:var(--cyan)">
+              <p class="t-label"><i aria-hidden="true"></i>Platform</p>
+              <h3>Industrialiser des déploiements manuels</h3>
+              <div class="t-compare" data-compare data-titre="Industrialiser des déploiements manuels">
+                <div class="t-cote avant"><p class="t-cote-nom">avant</p><ol aria-label="avant : Industrialiser des déploiements manuels"><li><i aria-hidden="true"></i><b>Préparer</b><span>sur un poste</span></li><li><i aria-hidden="true"></i><b>Vérifier</b><span>à l'œil</span></li><li><i aria-hidden="true"></i><b>Livrer</b><span>le soir, à la main</span></li><li><i aria-hidden="true"></i><b>Revenir</b><span>improvisé</span></li></ol></div>
+                <div class="t-cote apres"><p class="t-cote-nom">après</p><ol aria-label="après : Industrialiser des déploiements manuels"><li><i aria-hidden="true"></i><b>Préparer</b><span>dépôt versionné</span></li><li><i aria-hidden="true"></i><b>Vérifier</b><span>tests au pipeline</span></li><li><i aria-hidden="true"></i><b>Livrer</b><span>validation puis apply</span></li><li><i aria-hidden="true"></i><b>Revenir</b><span>écrit et répété</span></li></ol></div>
+              </div>
+              <details class="t-detail">
+                <summary><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron"/></svg>Voir le détail</summary>
+                <dl>
+                  <div><dt>contexte</dt><dd>Une seule personne sait mettre en production, souvent le soir.</dd></div>
+                  <div><dt>ce qu'on change</dt><dd>La livraison passe par un dépôt et un pipeline, avec une validation avant la production.</dd></div>
+                  <div><dt>vous vérifiez</dt><dd>Un retour arrière joué par votre équipe, à partir du runbook.</dd></div>
+                </dl>
+              </details>
+              <p class="t-livre"><span>livrables</span> dépôt IaC, pipeline, runbook de retour arrière</p>
+              <a class="t-lien" href="#t-contact" data-besoin="DevOps &amp; Platform">Décrire un cas proche <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+            <article class="t-cas" style="--dom:var(--violet)">
+              <p class="t-label"><i aria-hidden="true"></i>Data</p>
+              <h3>Fiabiliser des données éparpillées et des rapports Power BI</h3>
+              <div class="t-compare" data-compare data-titre="Fiabiliser des données éparpillées et des rapports Power BI">
+                <div class="t-cote avant"><p class="t-cote-nom">avant</p><ol aria-label="avant : Fiabiliser des données éparpillées et des rapports Power BI"><li><i aria-hidden="true"></i><b>Collecter</b><span>exports Excel</span></li><li><i aria-hidden="true"></i><b>Assembler</b><span>copier-coller</span></li><li><i aria-hidden="true"></i><b>Définir</b><span>plusieurs formules</span></li><li><i aria-hidden="true"></i><b>Publier</b><span>fichier envoyé</span></li></ol></div>
+                <div class="t-cote apres"><p class="t-cote-nom">après</p><ol aria-label="après : Fiabiliser des données éparpillées et des rapports Power BI"><li><i aria-hidden="true"></i><b>Collecter</b><span>ingestion planifiée</span></li><li><i aria-hidden="true"></i><b>Assembler</b><span>modèles dbt</span></li><li><i aria-hidden="true"></i><b>Définir</b><span>une définition testée</span></li><li><i aria-hidden="true"></i><b>Publier</b><span>rapport à heure fixe</span></li></ol></div>
+              </div>
+              <details class="t-detail">
+                <summary><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron"/></svg>Voir le détail</summary>
+                <dl>
+                  <div><dt>contexte</dt><dd>Un même indicateur est calculé de plusieurs façons selon les fichiers.</dd></div>
+                  <div><dt>ce qu'on change</dt><dd>Les sources arrivent dans un entrepôt modélisé, testé à chaque chargement.</dd></div>
+                  <div><dt>vous vérifiez</dt><dd>Les résultats des tests et la définition écrite de chaque indicateur.</dd></div>
+                </dl>
+              </details>
+              <p class="t-livre"><span>livrables</span> modèles dbt, tests, rapports, dictionnaire des indicateurs</p>
+              <a class="t-lien" href="#t-contact" data-besoin="Data &amp; AI">Décrire un cas proche <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+            <article class="t-cas" style="--dom:var(--orange)">
+              <p class="t-label"><i aria-hidden="true"></i>Automatisation</p>
+              <h3>Automatiser des opérations répétitives</h3>
+              <div class="t-compare" data-compare data-titre="Automatiser des opérations répétitives">
+                <div class="t-cote avant"><p class="t-cote-nom">avant</p><ol aria-label="avant : Automatiser des opérations répétitives"><li><i aria-hidden="true"></i><b>Recevoir</b><span>boîte mail</span></li><li><i aria-hidden="true"></i><b>Saisir</b><span>ressaisie au tableur</span></li><li><i aria-hidden="true"></i><b>Contrôler</b><span>oubli vu tard</span></li><li><i aria-hidden="true"></i><b>Douter</b><span>au cas par cas</span></li></ol></div>
+                <div class="t-cote apres"><p class="t-cote-nom">après</p><ol aria-label="après : Automatiser des opérations répétitives"><li><i aria-hidden="true"></i><b>Recevoir</b><span>déclencheur</span></li><li><i aria-hidden="true"></i><b>Saisir</b><span>workflow n8n</span></li><li><i aria-hidden="true"></i><b>Contrôler</b><span>erreurs notifiées</span></li><li><i aria-hidden="true"></i><b>Douter</b><span>file pour une personne</span></li></ol></div>
+              </div>
+              <details class="t-detail">
+                <summary><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron"/></svg>Voir le détail</summary>
+                <dl>
+                  <div><dt>contexte</dt><dd>La même donnée est recopiée entre messagerie, tableur et logiciel métier.</dd></div>
+                  <div><dt>ce qu'on change</dt><dd>Un workflow versionné fait la saisie ; les cas ambigus vont à une personne.</dd></div>
+                  <div><dt>vous vérifiez</dt><dd>Le journal de chaque exécution, rejouable, et les alertes d'erreur.</dd></div>
+                </dl>
+              </details>
+              <p class="t-livre"><span>livrables</span> workflows versionnés, alertes d'erreur, mode d'emploi</p>
+              <a class="t-lien" href="#t-contact" data-besoin="Automatisation">Décrire un cas proche <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+            <article class="t-cas" style="--dom:var(--violet)">
+              <p class="t-label"><i aria-hidden="true"></i>IA</p>
+              <h3>Déployer un assistant IA interne sur vos documents</h3>
+              <div class="t-compare" data-compare data-titre="Déployer un assistant IA interne sur vos documents">
+                <div class="t-cote avant"><p class="t-cote-nom">avant</p><ol aria-label="avant : Déployer un assistant IA interne sur vos documents"><li><i aria-hidden="true"></i><b>Chercher</b><span>dossiers partagés</span></li><li><i aria-hidden="true"></i><b>Accéder</b><span>qui a le droit ?</span></li><li><i aria-hidden="true"></i><b>Répondre</b><span>de mémoire</span></li><li><i aria-hidden="true"></i><b>Mesurer</b><span>rien</span></li></ol></div>
+                <div class="t-cote apres"><p class="t-cote-nom">après</p><ol aria-label="après : Déployer un assistant IA interne sur vos documents"><li><i aria-hidden="true"></i><b>Chercher</b><span>question directe</span></li><li><i aria-hidden="true"></i><b>Accéder</b><span>droits appliqués</span></li><li><i aria-hidden="true"></i><b>Répondre</b><span>réponse sourcée</span></li><li><i aria-hidden="true"></i><b>Mesurer</b><span>évaluation rejouée</span></li></ol></div>
+              </div>
+              <details class="t-detail">
+                <summary><svg width="14" height="14" aria-hidden="true"><use href="#i-chevron"/></svg>Voir le détail</summary>
+                <dl>
+                  <div><dt>contexte</dt><dd>Les réponses sont cherchées à la main et le savoir tient à quelques personnes.</dd></div>
+                  <div><dt>ce qu'on change</dt><dd>Un assistant cherche dans vos documents, avec les droits du demandeur, et cite ses sources.</dd></div>
+                  <div><dt>vous vérifiez</dt><dd>Le journal des réponses et la note sur votre jeu de questions.</dd></div>
+                </dl>
+              </details>
+              <p class="t-livre"><span>livrables</span> pipeline d'ingestion, jeu d'évaluation, garde-fous, journal</p>
+              <a class="t-lien" href="#t-contact" data-besoin="Data &amp; AI">Décrire un cas proche <svg aria-hidden="true"><use href="#i-fleche"/></svg></a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 7. POUR QUI =============== -->
+      <section class="t-section" id="t-publics" aria-labelledby="h-publics">
+        <div class="t-rail">
+          <div class="t-entete">
+            <h2 id="h-publics">Pour qui</h2>
+            <p>Des organisations qui ont des systèmes à industrialiser, avec ou sans équipe technique.</p>
+          </div>
+          <ul class="t-publics">
+            <li><h3>PME et ETI</h3><p>Industrialiser sans recruter une équipe plateforme complète.</p><p class="t-entree"><span>entrée</span> cadrage</p></li>
+            <li><h3>Directions techniques</h3><p>Ajouter un senior à l'équipe pour tenir une feuille de route.</p><p class="t-entree"><span>entrée</span> FDE embarqué</p></li>
+            <li><h3>Équipes data et ops</h3><p>Rendre testables des pipelines et des rapports que personne n'ose toucher.</p><p class="t-entree"><span>entrée</span> reprise de l'existant</p></li>
+            <li><h3>Collectivités</h3><p>Garder la maîtrise des données et des accès, et pouvoir changer de prestataire.</p><p class="t-entree"><span>entrée</span> état des lieux</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- =============== 8. ENGAGEMENTS =============== -->
+      <section class="t-section" id="t-engagements" aria-labelledby="h-engagements">
+        <div class="t-rail">
+          <div class="t-entete">
+            <h2 id="h-engagements">Engagements</h2>
+            <p>Un interlocuteur senior, embarqué dans vos équipes, qui livre des systèmes utilisables, pas un slide. Chaque engagement se vérifie.</p>
+          </div>
+          <div class="t-engagements">
+            <p class="t-eng-tete" aria-hidden="true"><span>Engagement</span><span>Comment vous le vérifiez</span></p>
+            <ul>
+              <li><h3>Senior embarqué, pas de couche junior.</h3><p><span>vérifiable par</span> le nom et le parcours de l'intervenant, communiqués avant de commencer.</p></li>
+              <li><h3>Code review et documentation systématiques.</h3><p><span>vérifiable par</span> l'historique des pull requests et le dossier docs/ de votre dépôt.</p></li>
+              <li><h3>Aucun lock-in : votre code, vos comptes, vos accès.</h3><p><span>vérifiable par</span> des dépôts et des comptes ouverts à votre nom dès le premier jour.</p></li>
+              <li><h3>Sécurité et réversibilité dès le départ.</h3><p><span>vérifiable par</span> les secrets hors du code, les droits limités et le plan de sortie écrit.</p></li>
+              <li><h3>Transfert de compétences inclus.</h3><p><span>vérifiable par</span> votre équipe, qui déploie et restaure elle-même avant la fin.</p></li>
+            </ul>
+          </div>
+          <p class="t-reserves" id="t-reserves" tabindex="-1">Maquette : les durées, le délai de réponse, les périmètres et les engagements ci-dessus sont à confirmer par Buro Conseil avant toute mise en ligne.</p>
+        </div>
+      </section>
+
+      <!-- =============== 9. CONTACT : composer un brief =============== -->
+      <section class="t-section t-contact" id="t-contact" aria-labelledby="h-contact">
+        <div class="t-rail t-contact-grille">
+          <div class="t-contact-texte">
+            <h2 id="h-contact" tabindex="-1">Parlons de votre prochain chantier.</h2>
+            <p>Trois choix composent un brief. Vous le relisez, vous le complétez, vous l'envoyez depuis votre messagerie.</p>
+            <dl class="t-coord">
+              <div><dt>téléphone</dt><dd><a href="tel:+33561828839">05 61 82 88 39</a></dd></div>
+              <div><dt>e-mail</dt><dd><a href="mailto:buro.conseil@buroconseil.fr">buro.conseil@buroconseil.fr</a></dd></div>
+              <div><dt>adresse</dt><dd>29A avenue du Président Kennedy, 31330 Grenade-sur-Garonne</dd></div>
+              <div><dt>réponse</dt><dd>sous 1 jour ouvré <span class="t-badge">à confirmer</span></dd></div>
+            </dl>
+          </div>
+
+          <div class="t-brief" data-brief>
+            <div class="t-brief-tete">
+              <h3>Votre brief</h3>
+              <p class="t-badge">démo</p>
+            </div>
+            <div class="t-brief-choix">
+              <fieldset>
+                <legend>Besoin</legend>
+                <div class="t-choix"><label><input type="radio" name="besoin" value="Delivery &amp; FDE"><span>Delivery &amp; FDE</span></label><label><input type="radio" name="besoin" value="DevOps &amp; Platform"><span>DevOps &amp; Platform</span></label><label><input type="radio" name="besoin" value="Data &amp; AI"><span>Data &amp; AI</span></label><label><input type="radio" name="besoin" value="Automatisation"><span>Automatisation</span></label><label><input type="radio" name="besoin" value="À préciser ensemble"><span>À préciser ensemble</span></label></div>
+              </fieldset>
+              <fieldset>
+                <legend>Contexte</legend>
+                <div class="t-choix"><label><input type="radio" name="contexte" value="reprise d'un système existant"><span>Reprise de l'existant</span></label><label><input type="radio" name="contexte" value="nouveau projet"><span>Nouveau projet</span></label><label><input type="radio" name="contexte" value="blocage ou incident qui revient"><span>Blocage récurrent</span></label><label><input type="radio" name="contexte" value="pas encore cadré"><span>Pas encore cadré</span></label></div>
+              </fieldset>
+              <fieldset>
+                <legend>Urgence</legend>
+                <div class="t-choix"><label><input type="radio" name="urgence" value="exploration, sans échéance"><span>On explore</span></label><label><input type="radio" name="urgence" value="dans les prochains mois"><span>Dans les mois qui viennent</span></label><label><input type="radio" name="urgence" value="dès que possible"><span>Dès que possible</span></label></div>
+              </fieldset>
+            </div>
+            <div class="t-apercu">
+              <p class="t-apercu-tete">brief.txt <span data-brief-compte>0 choix sur 3</span></p>
+              <pre id="brief-texte" tabindex="0" role="group" aria-label="Aperçu du brief">Objet : Buro Conseil Tech : à préciser ensemble
+
+Bonjour,
+
+Nous souhaitons échanger sur un chantier.
+
+Besoin : à préciser
+Contexte : à préciser
+Urgence : à préciser
+
+Ce qui coince, en quelques lignes :
+
+Nom, organisation, téléphone :</pre>
+            </div>
+            <div class="t-actions">
+              <a class="t-btn t-btn-plein t-btn-l" id="brief-mail" data-aimant href="mailto:buro.conseil@buroconseil.fr?subject=Buro%20Conseil%20Tech">Ouvrir l'e-mail</a>
+              <button type="button" class="t-btn t-btn-contour t-btn-l" data-brief-copier><svg width="14" height="14" aria-hidden="true"><use href="#i-copie"/></svg><span>Copier le brief</span></button>
+            </div>
+            <p class="t-brief-note">Aucune donnée n'est envoyée : le brief reste dans votre navigateur jusqu'à votre e-mail.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="t-pied">
+      <div class="t-rail">
+        <div class="t-pied-haut">
+          <span class="t-marque">
+            <svg role="img" aria-label="Buro Conseil"><use href="#logo-tech"/></svg>
+            <span class="t-marque-tech">Tech</span>
+          </span>
+          <p>De la feuille au flux : nous concevons, déployons et opérons les briques DevOps, data et IA qui font tourner votre entreprise.</p>
+          <div class="t-pied-actions">
+            <button type="button" class="t-btn t-btn-contour" data-theme-bouton aria-pressed="false">
+              <svg width="16" height="16" aria-hidden="true"><use href="#i-theme"/></svg>
+              <span>Thème clair</span>
+            </button>
+            <a href="/" class="t-btn t-btn-contour t-classique-pied" data-vers="classique" aria-label="Le recto : revenir au site Buro Conseil">
+              <svg width="16" height="16" aria-hidden="true"><use href="#i-feuille"/></svg>
+              <span>Le recto</span>
+            </a>
+          </div>
+        </div>
+        <p class="t-pied-bas">Buro Conseil Tech, une offre de Buro Conseil SAS, installée à Grenade-sur-Garonne depuis 1989. SIREN 350 323 341, RCS Toulouse. Prototype de design, non publié.</p>
+      </div>
+    </footer>
+
+    <button type="button" class="t-haut" data-haut aria-label="Revenir en haut de la page">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-haut"/></svg>
+    </button>
+
+    <dialog class="t-palette t-dialogue" id="palette" aria-label="Aller à">
+      <div class="t-palette-tete">
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-loupe"/></svg>
+        <input type="text" id="palette-champ" role="combobox" aria-expanded="true" aria-controls="palette-liste" aria-autocomplete="list" aria-label="Chercher une section, un artefact ou un outil" placeholder="Section, artefact ou outil" autocomplete="off" spellcheck="false">
+        <button type="button" class="t-btn t-btn-nu" data-fermer>Fermer</button>
+      </div>
+      <div class="t-palette-liste" id="palette-liste" role="listbox" aria-label="Résultats" tabindex="-1"></div>
+      <p class="t-palette-aide" data-palette-etat role="status"></p>
+      <p class="t-palette-touches">Flèches pour choisir, Entrée pour ouvrir, Échap pour fermer.</p>
+    </dialog>
+  </div>
+
+  <div class="flash" aria-hidden="true"></div>
+  <p class="vh" id="annonce" role="status"></p>
+  <script src="app.js"></script>
+  <!-- Le volet du retour, en fin de corps : hors des faces, des <dialog> et de
+       tout contexte d'empilement. -->
+  <div class="passage passage--recto" id="passage-recto" aria-hidden="true">
+    <div class="passage-chant"></div>
+    <div class="passage-feuille">
+      <div class="passage-scene">
+        <span class="passage-sur">Retour au bureau</span>
+        <span class="passage-titre">Le recto</span>
+        <span class="passage-logo">
+          <svg viewBox="-2 -2 424.26 100" focusable="false"><use href="#logo-classique" x="-2" y="-2" width="424.26" height="100" style="--signe:#11704a;--mot:#0f2f25"/></svg>
+        </span>
+        <span class="passage-ligne">Le comptoir, l'atelier, depuis 1989</span>
+        <span class="passage-registre"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+    </div>
+  </div>
+  <script>
+    /* Le recto : volet, fin d'animation (ou secours), puis une seule navigation. */
+    (function () {
+      var volet = document.getElementById('passage-recto');
+      var calme = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var attentes = [];
+      var parti = false;
+
+      function partir() {
+        if (parti) return;
+        parti = true;
+        location.assign('/');
+      }
+      function ranger() {
+        attentes.forEach(window.clearTimeout);
+        attentes = [];
+        parti = false;
+        delete volet.dataset.etat;
+      }
+      function preparer() {
+        if (!document.fonts) return;
+        document.fonts.load('480 1em "BC Passage Titre"').catch(function () {});
+        document.fonts.load('400 1em "BC Passage Texte"').catch(function () {});
+      }
+      function revenir() {
+        if (calme.matches) { partir(); return; }
+        if (attentes.length) return;
+        /* un <dialog> modal ouvert passerait devant le volet */
+        document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
+        preparer();
+        try { sessionStorage.setItem('bc-passage', 'recto:' + Date.now()); } catch (e) {}
+        volet.dataset.etat = 'depart';
+        attentes = [
+          window.setTimeout(partir, 800),   /* secours : départ prévu à 480 ms */
+          window.setTimeout(ranger, 8000)   /* navigation sans effet : on découvre */
+        ];
+      }
+      window.bcRecto = revenir;
+
+      volet.addEventListener('animationend', function (e) {
+        if (e.animationName === 'passage-couvre-recto') partir();
+      });
+      /* en capture, avant app.js qui basculerait vers la face simulée */
+      document.addEventListener('click', function (e) {
+        var cible = e.target && e.target.closest ? e.target.closest('[data-vers="classique"]') : null;
+        if (!cible) return;
+        e.stopImmediatePropagation();
+        /* ouvrir dans un autre onglet reste possible */
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        revenir();
+      }, true);
+      ['pointerover', 'focusin', 'pointerdown'].forEach(function (type) {
+        document.addEventListener(type, function (e) {
+          if (e.target.closest && e.target.closest('[data-vers="classique"], .t-menu, [data-palette]')) preparer();
+        }, { passive: true });
+      });
+      /* retour du navigateur (cache arrière/avant) : le volet ne doit pas rester */
+      window.addEventListener('pageshow', function (e) { if (e.persisted) ranger(); });
+    })();
+  </script>
+</body>
+</html>

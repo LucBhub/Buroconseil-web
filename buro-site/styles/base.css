@@ -1,0 +1,218 @@
+/* ---------------------------------------------------------------------------
+   BURO CONSEIL — base
+   Référence : design/prototype/styles.css et design/design-system.md.
+--------------------------------------------------------------------------- */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* La barre d'appel mobile ne masque pas l'élément qui a le focus. */
+  @media (max-width: 900px) {
+    html {
+      scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background: var(--bc-papier);
+    color: var(--bc-encre);
+    font-family: var(--bc-font-texte);
+    font-size: var(--bc-t-m);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  figure,
+  ol,
+  ul,
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--bc-font-titre);
+    font-weight: 480;
+    font-variation-settings: "opsz" 144;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.022em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--bc-t-h1);
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+
+  h2 {
+    font-size: var(--bc-t-h2);
+  }
+
+  h3 {
+    font-size: var(--bc-t-h3);
+    font-variation-settings: "opsz" 48;
+    letter-spacing: -0.008em;
+    line-height: 1.12;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Le focus et les ancres passent sous l'en-tête fixe (WCAG 2.4.11). */
+  section[id],
+  footer[id],
+  article[id] {
+    scroll-margin-top: 72px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--bc-buro);
+    outline-offset: 3px;
+  }
+
+  [data-ton="sombre"] :focus-visible {
+    outline-color: var(--bc-lampe);
+  }
+
+  .bande-brique :focus-visible {
+    outline-color: var(--bc-liasse);
+  }
+
+  [data-ton="sombre"] :is(.ticket, .feuille, .formulaire) :focus-visible {
+    outline-color: var(--bc-buro);
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  ::selection {
+    background: var(--bc-buro);
+    color: var(--bc-papier);
+  }
+
+  [data-ton="sombre"] ::selection {
+    background: var(--bc-lampe);
+    color: var(--bc-nuit);
+  }
+
+  summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  .enveloppe {
+    width: min(100% - 2 * var(--bc-marge), var(--bc-page));
+    margin-inline: auto;
+  }
+
+  /* Rythme vertical : 144 px bureau, 96 px mobile. */
+  .bande {
+    position: relative;
+    padding-block: var(--bc-s-10);
+  }
+
+  .bande-papier {
+    background: var(--bc-papier);
+  }
+
+  .bande-calque {
+    background: var(--bc-calque);
+  }
+
+  .bande-halle {
+    background: var(--bc-halle);
+    color: var(--bc-papier);
+  }
+
+  .bande-nuit {
+    background: var(--bc-nuit);
+    color: var(--bc-papier);
+  }
+
+  /* la seule bande chaude : la brique de la bastide */
+  .bande-brique {
+    background: var(--bc-grain), var(--bc-brique-bande);
+    color: var(--bc-papier);
+  }
+
+  /* un mot accentué par ouverture, jamais davantage */
+  .accent {
+    color: var(--bc-buro);
+  }
+
+  [data-ton="sombre"] .accent {
+    color: var(--bc-lampe);
+  }
+
+  [data-ton="sombre"] .accent.accent-panne,
+  .pied .accent {
+    color: var(--bc-brique-claire);
+  }
+
+  .bande-brique .accent,
+  [data-ton="sombre"].bande-brique .accent {
+    color: var(--bc-liasse);
+  }
+
+  @media (max-width: 900px) {
+    .bande {
+      padding-block: var(--bc-s-9);
+    }
+  }
+}
+
+/* Mouvement réduit : tout est affiché dans son état final (motion.md §14). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

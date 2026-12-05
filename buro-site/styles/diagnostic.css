@@ -1,0 +1,820 @@
+/* ---------------------------------------------------------------------------
+   Diagnostic : questions, coupe du multifonction, bon de liasse.
+   Même composant sur l'accueil et sur /diagnostic, toujours sur « halle ».
+--------------------------------------------------------------------------- */
+
+@layer components {
+  /* la halle : un halo de lampe et un grain, comme le hero */
+  .bande-halle {
+    background:
+      var(--bc-grain),
+      radial-gradient(
+        60% 46% at 74% 30%,
+        rgba(189, 245, 211, 0.1),
+        transparent 72%
+      ),
+      var(--bc-halle);
+  }
+
+  /* la rampe des besoins : une gorge, et la touche choisie en sort */
+  .modes {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: var(--bc-s-6);
+    padding: 6px 6px 8px;
+    border-radius: 10px;
+    background: var(--bc-nuit);
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.55),
+      0 1px 0 rgba(189, 245, 211, 0.14);
+  }
+
+  .modes button {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--bc-r-controle);
+    background: transparent;
+    color: var(--bc-brume);
+    font-size: var(--bc-t-s);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      color var(--bc-d-rapide),
+      background-color var(--bc-d-rapide),
+      box-shadow var(--bc-d-moyen),
+      transform var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  .modes button::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--m);
+    box-shadow: 0 0 0 1px rgba(244, 245, 240, 0.45);
+    transition: height var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  /* buro se perd sur nuit : la pastille d'impression est éclaircie */
+  .modes button[data-metier="impression"]::before {
+    background: #2fa476;
+  }
+
+  .modes button:hover {
+    background: var(--bc-halle);
+    color: var(--bc-papier);
+  }
+
+  .modes button[aria-pressed="true"] {
+    background: var(--bc-papier);
+    color: var(--bc-encre);
+    box-shadow:
+      0 4px 0 var(--m),
+      0 10px 14px -8px rgba(0, 0, 0, 0.7);
+    transform: translateY(-2px);
+  }
+
+  .modes button[aria-pressed="true"]::before {
+    height: 22px;
+    background: var(--m);
+    box-shadow: 0 0 0 1px var(--m-ombre);
+  }
+
+  /* l'accent des choix suit le besoin */
+  .module {
+    --accent: var(--bc-brique-claire);
+  }
+
+  .module[data-metier="impression"] {
+    --accent: var(--bc-lampe);
+  }
+
+  .module[data-metier="mobilier"] {
+    --accent: var(--bc-bois);
+  }
+
+  .module[data-metier="fournitures"] {
+    --accent: var(--bc-liasse);
+  }
+
+  .poste {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: clamp(24px, 4vw, 64px);
+  }
+
+  .questions,
+  .liasse {
+    min-width: 0;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .fil {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-bottom: var(--bc-s-3);
+    color: var(--bc-brume);
+    font-size: var(--bc-t-s);
+  }
+
+  /* les réponses données, en étiquettes d'atelier */
+  .fil-etiquette {
+    position: relative;
+    padding: 5px 12px 5px 24px;
+    border-radius: var(--bc-r-papier);
+    background: var(--bc-liasse);
+    color: var(--bc-encre);
+    font-weight: 600;
+    box-shadow:
+      0 2px 0 #8f7c22,
+      0 8px 10px -6px rgba(0, 0, 0, 0.6);
+    transform: rotate(-0.8deg);
+  }
+
+  .fil-etiquette::before {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--bc-halle);
+  }
+
+  .fil button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bc-lampe);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .question-titre {
+    margin-bottom: var(--bc-s-5);
+    font-size: var(--bc-t-h3);
+    line-height: 1.12;
+  }
+
+  .question-titre:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .question-aide {
+    margin: calc(-1 * var(--bc-s-3)) 0 var(--bc-s-5);
+    color: var(--bc-brume);
+    font-size: var(--bc-t-s);
+  }
+
+  .choix {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .choix button {
+    display: flex;
+    width: 100%;
+    min-height: 60px;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    border: 1px solid var(--bc-mousse);
+    border-radius: var(--bc-r-controle);
+    background: var(--bc-nuit);
+    box-shadow:
+      inset 0 1px 0 rgba(189, 245, 211, 0.09),
+      0 4px 0 #06150f,
+      0 12px 16px -10px rgba(0, 0, 0, 0.7);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--bc-d-rapide),
+      background-color var(--bc-d-rapide),
+      box-shadow var(--bc-d-rapide),
+      transform var(--bc-d-rapide);
+  }
+
+  /* le rouleau vide, plein quand on appuie */
+  .choix button::before {
+    content: "";
+    flex: 0 0 18px;
+    height: 18px;
+    border: 4px solid var(--bc-brume);
+    border-radius: 50%;
+    transition:
+      border-color var(--bc-d-rapide),
+      background-color var(--bc-d-rapide),
+      box-shadow var(--bc-d-moyen);
+  }
+
+  .choix button:hover,
+  .choix button:focus-visible {
+    border-color: var(--accent);
+    background: #10301f;
+  }
+
+  .choix button:hover::before,
+  .choix button:focus-visible::before {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--accent) 65%, transparent);
+  }
+
+  .choix button:active {
+    border-color: var(--bc-papier);
+    background: var(--bc-papier);
+    color: var(--bc-encre);
+    box-shadow: 0 0 0 #06150f;
+    transform: translateY(4px);
+  }
+
+  .choix button:active::before {
+    border-color: var(--bc-buro);
+    background: var(--bc-buro);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .choix button:hover:not(:active) {
+      box-shadow:
+        inset 0 1px 0 rgba(189, 245, 211, 0.12),
+        0 6px 0 #06150f,
+        0 16px 18px -10px rgba(0, 0, 0, 0.7);
+      transform: translateY(-2px);
+    }
+  }
+
+  /* --------------------------------------------------------------- coupe */
+
+  .coupe {
+    position: sticky;
+    top: 96px;
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: clamp(10px, 2vw, 28px);
+    border-radius: var(--bc-r-boitier);
+    background:
+      radial-gradient(
+        70% 55% at 36% 26%,
+        rgba(189, 245, 211, 0.1),
+        transparent 72%
+      ),
+      var(--bc-nuit);
+    box-shadow:
+      inset 0 1px 0 rgba(189, 245, 211, 0.16),
+      0 5px 0 #05120d,
+      0 36px 48px -30px rgba(0, 0, 0, 0.8);
+  }
+
+  .coupe svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - 230px);
+  }
+
+  .coupe figcaption {
+    margin-top: 8px;
+    color: var(--bc-brume);
+    font-size: var(--bc-t-xs);
+  }
+
+  .coupe text {
+    fill: #d5e5dc;
+    font: 500 14px var(--bc-font-texte);
+    transition: fill var(--bc-d-moyen);
+  }
+
+  .sol-ombre {
+    fill: #000;
+    opacity: 0.4;
+  }
+
+  .flanc {
+    fill: #07190f;
+    stroke: var(--bc-mousse);
+    stroke-width: 1.5;
+  }
+
+  .capot {
+    fill: #2c6049;
+    stroke: var(--bc-mousse);
+    stroke-width: 1.5;
+  }
+
+  .caisse {
+    fill: #123527;
+    stroke: #376b56;
+    stroke-width: 2;
+  }
+
+  .creux {
+    fill: #05140e;
+  }
+
+  .piece,
+  .vitre {
+    fill: var(--f);
+    stroke: var(--t);
+    stroke-width: 1.5;
+    filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.38));
+    transition:
+      fill var(--bc-d-moyen),
+      stroke var(--bc-d-moyen),
+      filter var(--bc-d-moyen);
+  }
+
+  .galet {
+    fill: var(--f);
+    stroke: var(--t);
+    stroke-width: 4;
+    filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.38));
+    transition:
+      fill var(--bc-d-moyen),
+      stroke var(--bc-d-moyen);
+  }
+
+  /* au repos : une teinte par fonction */
+  [data-fonction="numeriser"] {
+    --f: #2f6b57;
+    --t: #bdf5d3;
+  }
+
+  [data-fonction="image"] {
+    --f: #11704a;
+    --t: #6fd0a2;
+  }
+
+  [data-fonction="fusion"] {
+    --f: #7a5636;
+    --t: #e0ae7c;
+  }
+
+  [data-fonction="papier"] {
+    --f: #5d6030;
+    --t: #e3d67f;
+  }
+
+  [data-fonction="reseau"] {
+    --f: #41685b;
+    --t: #9dbbad;
+  }
+
+  [data-fonction="visee"] {
+    --f: var(--bc-brique);
+    --t: var(--bc-brique-claire);
+  }
+
+  [data-fonction="concerne"] {
+    --f: var(--bc-liasse);
+    --t: #fffbe0;
+  }
+
+  .axe {
+    fill: var(--bc-papier);
+  }
+
+  .feuillet,
+  .bac {
+    fill: none;
+    stroke: var(--bc-papier);
+    stroke-width: 3;
+  }
+
+  .rame {
+    fill: none;
+    stroke: var(--bc-papier);
+    stroke-width: 2;
+    opacity: 0.7;
+  }
+
+  .faisceau,
+  .cable {
+    fill: none;
+    stroke: var(--t);
+    stroke-width: 2;
+    stroke-dasharray: 4 5;
+    transition: stroke var(--bc-d-moyen);
+  }
+
+  /* le voyant de façade */
+  .voyant rect {
+    fill: #05140e;
+    stroke: var(--bc-mousse);
+  }
+
+  .voyant circle {
+    fill: var(--bc-lampe);
+    filter: drop-shadow(0 0 6px rgba(189, 245, 211, 0.9));
+    transition: fill var(--bc-d-moyen);
+  }
+
+  .coupe .voyant text {
+    fill: var(--bc-lampe);
+    font-weight: 700;
+  }
+
+  .coupe[data-etat="panne"] .voyant circle {
+    fill: var(--bc-brique-claire);
+    filter: drop-shadow(0 0 6px rgba(240, 160, 132, 0.9));
+  }
+
+  .coupe[data-etat="panne"] .voyant text {
+    fill: var(--bc-brique-claire);
+  }
+
+  .coupe:is([data-etat="concerne"], [data-etat="bon"]) .voyant circle {
+    fill: var(--bc-liasse);
+    filter: drop-shadow(0 0 6px rgba(242, 228, 154, 0.9));
+  }
+
+  .coupe:is([data-etat="concerne"], [data-etat="bon"]) .voyant text {
+    fill: var(--bc-liasse);
+  }
+
+  .chemin {
+    fill: none;
+    stroke: var(--bc-lampe);
+    stroke-width: 3;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  .pastille {
+    pointer-events: none;
+  }
+
+  .pastille circle {
+    fill: var(--bc-liasse);
+    stroke: var(--bc-encre);
+    stroke-width: 1.5;
+    filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.45));
+  }
+
+  .pastille path {
+    fill: none;
+    stroke: var(--bc-encre);
+    stroke-width: 2.5;
+  }
+
+  /* légende : fonctions, puis l'état allumé */
+  .legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 10px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--bc-mousse);
+    color: var(--bc-brume);
+    font-size: var(--bc-t-xs);
+    list-style: none;
+  }
+
+  .legende li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .legende li::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid var(--t);
+    border-radius: 3px;
+    background: var(--f);
+  }
+
+  .legende li:last-child {
+    margin-left: auto;
+    color: var(--bc-papier);
+    font-weight: 600;
+  }
+
+  /* une feuille parcourt le chemin papier, une seule fois */
+  .chemin-feuille {
+    fill: none;
+    stroke: var(--bc-papier);
+    stroke-width: 7;
+    stroke-dasharray: 60 2000;
+    stroke-dashoffset: 60;
+    opacity: 0;
+    pointer-events: none;
+    animation: parcours 1.5s var(--bc-ease-meca);
+  }
+
+  @keyframes parcours {
+    from {
+      stroke-dashoffset: 60;
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: -1000;
+      opacity: 1;
+    }
+  }
+
+  .zone {
+    cursor: pointer;
+  }
+
+  .zone:hover :is(.piece, .vitre, .galet) {
+    stroke: var(--bc-papier);
+    filter: drop-shadow(0 0 8px var(--t)) brightness(1.22);
+  }
+
+  .zone:hover text {
+    fill: var(--bc-papier);
+  }
+
+  /* panne : la pièce s'allume en brique */
+  .coupe[data-panne] .zone.est-visee :is(.piece, .vitre) {
+    fill: var(--bc-brique);
+    stroke: var(--bc-brique-claire);
+    stroke-width: 2.5;
+    filter: drop-shadow(0 0 10px rgba(240, 160, 132, 0.7));
+  }
+
+  .coupe[data-panne] .zone.est-visee .galet {
+    fill: var(--bc-brique);
+    stroke: var(--bc-brique-claire);
+  }
+
+  .coupe[data-panne] .zone.est-visee :is(.faisceau, .cable) {
+    stroke: var(--bc-brique-claire);
+    stroke-width: 3;
+  }
+
+  .coupe[data-panne] .zone.est-visee text {
+    fill: var(--bc-brique-claire);
+    font-weight: 700;
+  }
+
+  /* besoin sans panne : la pièce concernée s'allume en liasse */
+  .coupe:not([data-panne]) .zone.est-visee :is(.piece, .vitre, .galet) {
+    fill: var(--bc-liasse);
+    stroke: #fffbe0;
+    filter: drop-shadow(0 0 10px rgba(242, 228, 154, 0.6));
+  }
+
+  .coupe:not([data-panne]) .zone.est-visee .rame {
+    stroke: var(--bc-encre);
+  }
+
+  .coupe:not([data-panne]) .zone.est-visee :is(.faisceau, .cable) {
+    stroke: var(--bc-liasse);
+  }
+
+  .coupe:not([data-panne]) .zone.est-visee text {
+    fill: var(--bc-liasse);
+    font-weight: 700;
+  }
+
+  /* « Chargeur » et « Bloc d'écriture » sont écrits sur leur pièce : quand elle
+     s'allume, le libellé prend l'encre qui s'y lit. */
+  .coupe[data-panne] .zone.est-visee:is([data-zone="adf"], [data-zone="laser"]) text {
+    fill: #fff;
+  }
+
+  .coupe:not([data-panne]) .zone.est-visee:is([data-zone="adf"], [data-zone="laser"]) text {
+    fill: var(--bc-encre);
+  }
+
+  .coupe:not([data-panne]) .repere {
+    stroke: var(--bc-liasse);
+  }
+
+  .repere {
+    fill: none;
+    stroke: var(--bc-brique-claire);
+    stroke-width: 2;
+    opacity: 0;
+    pointer-events: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: repere 900ms var(--bc-ease-sortie) 2;
+  }
+
+  @keyframes repere {
+    0% {
+      opacity: 1;
+      transform: scale(0.3);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+
+  /* ----------------------------------------------------------------- bon */
+
+  /* les trois feuillets d'une liasse : jaune, blanc, rose */
+  .liasse {
+    margin-right: 14px;
+    filter: drop-shadow(7px 7px 0 #fbfbf6) drop-shadow(7px 7px 0 var(--bc-brique-claire))
+      drop-shadow(0 22px 22px rgba(0, 0, 0, 0.38));
+  }
+
+  .ticket {
+    padding: 30px clamp(18px, 2.4vw, 32px) 34px;
+    border-radius: var(--bc-r-papier);
+    background:
+      linear-gradient(var(--m) 7px, var(--m-ombre) 7px 9px, transparent 9px),
+      var(--bc-grain),
+      var(--bc-liasse);
+    color: var(--bc-encre);
+    scroll-margin-top: 96px;
+    /* bord inférieur perforé */
+    -webkit-mask: radial-gradient(
+        circle at 8px 100%,
+        transparent 6px,
+        #000 6.5px
+      ) -8px 0 / 16px 100%;
+    mask: radial-gradient(circle at 8px 100%, transparent 6px, #000 6.5px) -8px 0 /
+      16px 100%;
+    animation: ejecte 640ms var(--bc-ease-sortie);
+  }
+
+  .ticket:focus {
+    outline-offset: -6px;
+  }
+
+  @keyframes ejecte {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(-14px);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      transform: none;
+    }
+  }
+
+  .ticket-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--bc-encre);
+    font-stretch: 82%;
+    font-weight: 700;
+  }
+
+  .ticket-tete div {
+    display: flex;
+    gap: 16px;
+  }
+
+  .ticket-tete button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--bc-t-s);
+    font-stretch: 100%;
+    font-weight: 500;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .ticket-titre {
+    margin: 4px 0 8px;
+    font-size: var(--bc-t-h3);
+    line-height: 1.1;
+  }
+
+  .ticket-avis {
+    font-size: var(--bc-t-s);
+  }
+
+  .ticket dl {
+    font-size: var(--bc-t-s);
+  }
+
+  .ticket dt {
+    margin-top: 14px;
+    color: var(--bc-graphite);
+  }
+
+  .ticket dd {
+    margin: 2px 0 0;
+    padding-bottom: 8px;
+    border-bottom: 1px dotted var(--bc-graphite);
+  }
+
+  .ticket dd ul {
+    padding-left: 18px;
+    list-style: disc;
+  }
+
+  .ticket label {
+    display: block;
+    margin: 18px 0 6px;
+    font-size: var(--bc-t-s);
+    font-weight: 600;
+  }
+
+  .ticket input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--bc-graphite);
+    border-radius: var(--bc-r-controle);
+    background: var(--bc-blanc);
+  }
+
+  .ticket-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .ticket-note {
+    margin-top: 14px;
+    color: var(--bc-graphite);
+    font-size: var(--bc-t-xs);
+  }
+
+  .ticket .lien {
+    font-size: var(--bc-t-s);
+  }
+
+  .module-noscript {
+    color: var(--bc-brume);
+  }
+
+  .module-page {
+    padding-block: var(--bc-s-8) var(--bc-s-10);
+  }
+
+  /* -------------------------------------------------------------- mobile */
+
+  @media (max-width: 900px) {
+    .poste {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* le schéma au-dessus des questions */
+    .coupe {
+      position: static;
+      grid-column: 1;
+      grid-row: 1;
+      padding: 10px;
+    }
+
+    .coupe text {
+      font-size: 19px;
+    }
+
+    .questions,
+    .liasse {
+      grid-row: 2;
+    }
+
+    .liasse {
+      margin-right: 8px;
+      filter: drop-shadow(4px 4px 0 #fbfbf6) drop-shadow(4px 4px 0 var(--bc-brique-claire))
+        drop-shadow(0 16px 16px rgba(0, 0, 0, 0.38));
+    }
+
+    .legende li:last-child {
+      margin-left: 0;
+    }
+
+    .modes {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .modes button {
+      justify-content: flex-start;
+      padding: 6px 8px;
+      line-height: 1.25;
+      text-align: left;
+    }
+  }
+}

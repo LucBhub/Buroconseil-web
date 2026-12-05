@@ -1,0 +1,596 @@
+/* ---------------------------------------------------------------------------
+   Accueil : « la sortie machine ». Porté de design/prototype/styles.css.
+--------------------------------------------------------------------------- */
+
+@layer components {
+  .hero {
+    --p: 0;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 2.15fr) minmax(280px, 1fr);
+    column-gap: clamp(32px, 5vw, 88px);
+    min-height: max(100svh, 760px);
+    padding: 104px var(--bc-marge) 0;
+    background: var(--bc-nuit);
+    color: var(--bc-papier);
+  }
+
+  /* halo de la lampe, puis grain */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      90% 55% at 32% 18%,
+      rgba(189, 245, 211, 0.16),
+      transparent 70%
+    );
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.22;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .74 0 0 0 0 .96 0 0 0 0 .83 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .machine {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding-inline: 22px;
+  }
+
+  /* ------------------------------------------------------------ rouleaux */
+
+  .rouleaux {
+    position: relative;
+    z-index: 3;
+    height: 76px;
+  }
+
+  .rouleau {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-radius: 6px;
+  }
+
+  .rouleau::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0 5px,
+      rgba(189, 245, 211, 0.07) 5px 6px
+    );
+  }
+
+  .rouleau-haut {
+    top: 0;
+    height: 46px;
+    background: linear-gradient(
+      180deg,
+      #071711 0%,
+      #1e4a3a 18%,
+      #6f9a87 29%,
+      #24513f 40%,
+      #0e2b21 70%,
+      #06130e 100%
+    );
+    box-shadow: 0 8px 14px -4px rgba(0, 0, 0, 0.55);
+  }
+
+  .rouleau-bas {
+    top: 46px;
+    height: 30px;
+    background: linear-gradient(
+      180deg,
+      #030b08 0%,
+      #12362a 30%,
+      #3d6a57 44%,
+      #12362a 60%,
+      #05110c 100%
+    );
+  }
+
+  .palier {
+    position: absolute;
+    top: -4px;
+    display: grid;
+    width: 22px;
+    height: 84px;
+    align-content: space-around;
+    justify-items: center;
+    border-radius: 5px;
+    background: var(--bc-mousse);
+  }
+
+  .palier-g {
+    left: -22px;
+  }
+
+  .palier-d {
+    right: -22px;
+  }
+
+  .palier i {
+    width: 14px;
+    height: 14px;
+    border: 3.5px solid var(--bc-lampe);
+    border-radius: 50%;
+  }
+
+  /* -------------------------------------------------------------- feuille */
+
+  .sortie {
+    position: relative;
+    display: flex;
+    flex: 1;
+    --decalage: calc(clamp(10px, 1.4vw, 22px) * 0.46);
+    margin-top: -7px;
+    padding-inline: clamp(10px, 1.4vw, 22px);
+    overflow: hidden;
+  }
+
+  .feuille {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    padding: clamp(36px, 5.4vh, 68px) clamp(20px, 4vw, 64px) 40px;
+    background: var(--bc-papier);
+    color: var(--bc-encre);
+    /* Pas de texture en image ici : le navigateur la prendrait pour le plus
+       grand élément affiché (LCP).
+       Les trois feuillets d'une liasse sortent ensemble : blanc, jaune, rose.
+       L'ombre des rouleaux tombe sur le haut. Tout s'efface quand la feuille
+       devient la page (--p). */
+    background:
+      linear-gradient(
+          rgba(11, 36, 28, calc(0.2 - 0.6 * var(--p))),
+          transparent 26px
+        )
+        no-repeat,
+      var(--bc-papier);
+    box-shadow:
+      var(--decalage) 14px 0
+        color-mix(in srgb, var(--bc-liasse) calc(100% - 250% * var(--p)), transparent),
+      calc(var(--decalage) * 2) 30px 0
+        color-mix(in srgb, var(--bc-brique-claire) calc(100% - 250% * var(--p)), transparent),
+      0 30px 60px -28px rgba(3, 14, 10, calc(0.55 - 2 * var(--p)));
+  }
+
+  .feuille h1 {
+    font-size: clamp(2.9rem, min(8.5vw, 13.4vh), 9.25rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 0.93;
+  }
+
+  .feuille h1 span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .feuille h1 .accent {
+    color: var(--bc-buro);
+  }
+
+  /* le surligneur : la légende des couleurs de métier */
+  .surligne {
+    color: var(--bc-encre);
+    background: linear-gradient(
+      transparent 60%,
+      var(--encre-claire) 60% 94%,
+      transparent 94%
+    );
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .surligne[data-metier="impression"] {
+    --encre-claire: var(--bc-lampe);
+  }
+
+  .surligne[data-metier="informatique"] {
+    --encre-claire: #b9d1c5;
+  }
+
+  .surligne[data-metier="mobilier"] {
+    --encre-claire: #e6c19c;
+  }
+
+  .surligne[data-metier="fournitures"] {
+    --encre-claire: var(--bc-liasse);
+  }
+
+  .surligne[data-metier="reparation"] {
+    --encre-claire: #f5bba6;
+  }
+
+  .mire-teintes {
+    display: flex;
+    height: 18px;
+    box-shadow: 0 2px 0 rgba(11, 36, 28, 0.28);
+  }
+
+  .mire-teintes i {
+    width: 22px;
+    background: var(--m);
+  }
+
+  .accent-panne {
+    color: var(--bc-brique-claire);
+  }
+
+  .feuille-chapeau {
+    max-width: 44ch;
+    margin-top: clamp(20px, 3vh, 34px);
+    color: var(--bc-graphite);
+    font-size: var(--bc-t-l);
+    line-height: 1.45;
+  }
+
+  .mire {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  .mire-mention {
+    flex: 0 0 100%;
+    font-stretch: 82%;
+    font-weight: 700;
+  }
+
+  .mire-gris {
+    display: flex;
+    height: 18px;
+  }
+
+  .mire-gris i {
+    width: 22px;
+    background: var(--bc-encre);
+  }
+
+  .mire-cible {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: var(--bc-encre);
+    stroke-width: 1.4;
+  }
+
+  .mire-lignes {
+    flex: 1;
+    min-width: 0;
+    height: 18px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--bc-encre) 0 1px,
+      transparent 1px 4px
+    );
+    -webkit-mask: linear-gradient(90deg, #000, transparent);
+    mask: linear-gradient(90deg, #000, transparent);
+    opacity: 0.55;
+  }
+
+  .lampe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 7px;
+    height: 3px;
+    background: var(--bc-lampe);
+    box-shadow:
+      0 0 18px 5px rgba(189, 245, 211, 0.75),
+      0 10px 50px 18px rgba(189, 245, 211, 0.35);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* --------------------------------------------- impression (une fois) */
+
+  html[data-impression="cours"] .feuille {
+    animation: impression 2.1s linear 0.15s both;
+  }
+
+  html[data-impression="cours"] .lampe {
+    animation: balayage 2.7s var(--bc-ease-meca) both;
+  }
+
+  html[data-impression="cours"] .rouleau::after {
+    animation: tourne 2.1s linear 0.15s both;
+  }
+
+  /* avance par pas, comme un moteur d'entraînement */
+  @keyframes impression {
+    0% {
+      transform: translateY(-101%);
+    }
+    12%,
+    18% {
+      transform: translateY(-84%);
+    }
+    32%,
+    38% {
+      transform: translateY(-60%);
+    }
+    53%,
+    59% {
+      transform: translateY(-37%);
+    }
+    74%,
+    80% {
+      transform: translateY(-15%);
+    }
+    93% {
+      transform: translateY(0.6%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  /* Repli mobile de motion.md §3 : course courte, du texte dès le premier
+     rendu. Le budget LCP prime sur l'effet. */
+  @media (max-width: 900px) {
+    html[data-impression="cours"] .feuille {
+      animation: impression-courte 1.1s linear both;
+    }
+  }
+
+  @keyframes impression-courte {
+    0% {
+      transform: translateY(-28%);
+    }
+    30%,
+    42% {
+      transform: translateY(-17%);
+    }
+    64%,
+    76% {
+      transform: translateY(-7%);
+    }
+    92% {
+      transform: translateY(0.4%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes balayage {
+    0%,
+    78% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    90% {
+      opacity: 1;
+      transform: translateY(46vh);
+    }
+    91% {
+      opacity: 0;
+      transform: translateY(46vh);
+    }
+    92% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    100% {
+      opacity: 0.5;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes tourne {
+    to {
+      background-position-y: 132px;
+    }
+  }
+
+  /* ------------------------------------------------------- ligne signal */
+
+  .signal {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .signal path {
+    fill: none;
+    stroke: var(--bc-lampe);
+    stroke-linejoin: miter;
+  }
+
+  .signal-trait {
+    stroke-width: 3;
+  }
+
+  .signal-halo {
+    stroke-width: 12;
+    opacity: 0.12;
+  }
+
+  /* --------------------------------------- la feuille devient la page */
+
+  /* Sous le contenu : le texte de la feuille reste lisible. */
+  .nappe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: -1px;
+    z-index: 0;
+    display: none;
+    background: var(--bc-papier);
+    pointer-events: none;
+  }
+
+  /* -------------------------------------------------------------- guichet */
+
+  .guichet {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 104px 0 40px;
+    opacity: calc(1 - var(--p) * 3);
+  }
+
+  .guichet:focus-within {
+    position: relative;
+    z-index: 2;
+    opacity: 1;
+  }
+
+  .guichet-titre {
+    font-family: var(--bc-font-titre);
+    font-variation-settings: "opsz" 72;
+    font-size: var(--bc-t-h3);
+    line-height: 1.1;
+  }
+
+  /* la ligne du signal passe au-dessus de ce bloc, dans l'axe des rouleaux */
+  .guichet-tel {
+    align-self: flex-start;
+    margin-top: 18px;
+    font-stretch: 76%;
+    font-size: clamp(2.2rem, 3.9vw, 3.9rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.005em;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .guichet-bas {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 28px;
+    color: var(--bc-brume);
+  }
+
+  .guichet-bas .bouton {
+    align-self: flex-start;
+    margin-top: 10px;
+  }
+
+  .guichet-devis {
+    align-self: flex-start;
+    color: var(--bc-papier);
+  }
+
+  .agrement {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--bc-mousse);
+    font-size: var(--bc-t-s);
+  }
+
+  /* ------------------------------------------------------------- mobile */
+
+  @media (max-width: 900px) {
+    .hero {
+      display: block;
+      min-height: 0;
+      padding: 92px 12px 0;
+    }
+
+    .machine {
+      padding-inline: 14px;
+    }
+
+    .palier {
+      width: 14px;
+    }
+
+    .palier-g {
+      left: -14px;
+    }
+
+    .palier-d {
+      right: -14px;
+    }
+
+    .palier i {
+      width: 10px;
+      height: 10px;
+      border-width: 2.5px;
+    }
+
+    .sortie {
+      --decalage: 4px;
+      padding-inline: 10px;
+    }
+
+    .feuille {
+      padding-inline: 18px;
+    }
+
+    .mire {
+      column-gap: 12px;
+    }
+
+    .mire-gris i,
+    .mire-teintes i {
+      width: 14px;
+    }
+
+    .feuille h1 {
+      font-size: clamp(2.7rem, 13.6vw, 6.8rem);
+    }
+
+    .signal {
+      display: none;
+    }
+
+    .guichet {
+      padding: 40px 6px 56px;
+      opacity: 1;
+    }
+
+    .guichet-tel {
+      margin-top: 12px;
+      font-size: clamp(2.8rem, 14vw, 4.5rem);
+    }
+
+    .guichet-bas .bouton {
+      align-self: stretch;
+    }
+  }
+
+  /* Écran de bureau étroit et haut : le titre suit la largeur de la feuille. */
+  @media (min-width: 901px) and (max-width: 1200px) {
+    .feuille h1 {
+      font-size: clamp(2.9rem, min(7.6vw, 13.4vh), 6rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lampe {
+      opacity: 0.4;
+    }
+  }
+}

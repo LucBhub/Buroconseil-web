@@ -1,0 +1,223 @@
+/* ===========================================================================
+   Les deux volets de passage : « Le revers » (vers Tech) et « Le recto »
+   (vers le site classique).
+
+   Une seule feuille pour les deux pages : app/globals.css l'importe côté
+   classique, public/tech/index.html la lie côté Tech. Le volet qui part et le
+   volet qui accueille sont donc identiques au pixel près, et le changement de
+   document ne se voit pas.
+
+   Structure commune :
+     .passage[data-etat="depart"]      le volet couvre la page quittée
+     html[data-arrivee="…"] .passage   le même volet découvre la page atteinte
+   Les durées sont reprises par les délais de secours en JavaScript.
+=========================================================================== */
+
+@font-face { font-family: "BC Passage Grotesk"; src: url("/tech/assets/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "BC Passage Mono"; src: url("/tech/assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "BC Passage Titre"; src: url("/tech/assets/fonts/fraunces.woff") format("woff"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "BC Passage Texte"; src: url("/tech/assets/fonts/instrument-sans.woff") format("woff"); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
+
+/* Absent tant qu'aucun passage n'est en cours : sans JavaScript, rien. */
+.passage {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  line-height: 1.4;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.passage[data-etat="depart"] { display: block; }
+
+.passage-feuille,
+.passage-chant { position: absolute; top: 0; bottom: 0; }
+.passage-feuille { left: 0; right: 0; }
+
+/* Mesurée sur 100vw : la présence d'une barre de défilement sur l'une des
+   deux pages ne déplace pas le texte pendant le raccord. */
+.passage-scene {
+  position: absolute;
+  top: 50%;
+  left: 50vw;
+  display: flex;
+  width: min(44rem, 100vw - 48px);
+  flex-direction: column;
+  align-items: flex-start;
+  transform: translate(-50%, -50%);
+  /* même couche, donc même lissage des caractères au départ et à l'arrivée */
+  will-change: transform;
+}
+
+.passage-scene > * { display: block; margin: 0; }
+
+/* ------------------------------------------------------------- le revers */
+
+.passage--revers { color: #f4f7f6; font-family: "BC Passage Grotesk", ui-sans-serif, system-ui, sans-serif; }
+
+.passage--revers .passage-feuille {
+  background:
+    linear-gradient(rgb(244 247 246 / 0.06) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgb(244 247 246 / 0.06) 1px, transparent 1px) 0 0 / 48px 48px,
+    #0b0d0e;
+}
+
+.passage--revers .passage-chant { left: 0; width: 3px; background: #6e8bff; }
+
+.passage--revers .passage-sur {
+  color: #9aa6a2;
+  font: 500 clamp(0.75rem, 1vw, 0.9375rem)/1.4 "BC Passage Mono", ui-monospace, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.passage--revers .passage-titre {
+  margin-top: 14px;
+  font-size: clamp(3.25rem, 15vw, 8.75rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  white-space: nowrap;
+}
+
+.passage--revers .passage-sous {
+  margin-top: 14px;
+  color: #6e8bff;
+  font-size: clamp(1.375rem, 2.8vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.passage--revers .passage-ligne { margin-top: 6px; color: #9aa6a2; font-size: clamp(1.0625rem, 1.5vw, 1.375rem); font-weight: 400; }
+
+.passage--revers .passage-console {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 32px;
+  padding: 12px 14px;
+  border: 1px solid #2a3032;
+  border-radius: 6px;
+  background: #121516;
+  color: #f4f7f6;
+  font: 400 clamp(0.8125rem, 1.05vw, 0.9375rem)/1.5 "BC Passage Mono", ui-monospace, Consolas, monospace;
+}
+
+.passage-invite { margin-right: 8px; color: #6e8bff; }
+.passage-etat { color: #63d8e6; }
+
+.passage-jauge { width: 100%; height: 2px; margin-top: 12px !important; overflow: hidden; background: #2a3032; }
+.passage-jauge i { display: block; height: 100%; background: #6e8bff; transform: scaleX(0.7); transform-origin: left center; }
+
+/* ------------------------------------------------------------- le recto */
+
+.passage--recto { color: #0f2f25; font-family: "BC Passage Texte", ui-sans-serif, system-ui, sans-serif; }
+.passage--recto .passage-feuille { background: #f4f5f0; }
+
+/* le cadre de la feuille, repères d'impression */
+.passage--recto .passage-feuille::after {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border: 1px solid rgb(15 47 37 / 0.18);
+}
+
+/* le dessous du pli : une bande d'ombre qui précède la feuille */
+.passage--recto .passage-chant { left: 0; right: 0; background: #c9cfc4; }
+
+.passage--recto .passage-sur { color: #11704a; font-size: clamp(1.0625rem, 1.5vw, 1.375rem); font-weight: 700; font-stretch: 82%; }
+
+.passage--recto .passage-titre {
+  margin-top: 8px;
+  font-family: "BC Passage Titre", Georgia, serif;
+  font-size: clamp(3.75rem, 17vw, 10rem);
+  font-variation-settings: "opsz" 144;
+  font-weight: 480;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+  white-space: nowrap;
+}
+
+.passage--recto .passage-logo { width: min(22rem, 70vw); margin-top: 28px; }
+.passage--recto .passage-logo svg { display: block; width: 100%; height: auto; aspect-ratio: 424.26 / 100; }
+.passage--recto .passage-logo .logo-signe { fill: #11704a; }
+.passage--recto .passage-logo .logo-mot { fill: #0f2f25; }
+
+.passage--recto .passage-ligne { margin-top: 18px; color: #47584f; font-size: clamp(1.0625rem, 1.7vw, 1.5rem); }
+
+.passage--recto .passage-registre { display: flex; gap: 4px; margin-top: 28px; }
+.passage-registre i { width: 28px; height: 8px; background: #11704a; }
+.passage-registre i:nth-child(2) { background: #12362a; }
+.passage-registre i:nth-child(3) { background: #cd9562; }
+.passage-registre i:nth-child(4) { background: #f2e49a; }
+.passage-registre i:nth-child(5) { background: #a8462a; }
+
+/* =========================================================== mouvement ===
+   Aucune rotation 3D : à 90°, rotateY pivote la feuille vers l'œil, la
+   grossit une dizaine de fois et n'affiche plus qu'un aplat. Ici la feuille
+   se découvre (clip-path) puis glisse (translate) : le texte reste net.
+=========================================================================== */
+
+/* Départ. Chaque keyframe tient sa position finale : la fin de l'animation
+   est le moment de naviguer. */
+
+/* le revers : 600 ms, couvert à 252 ms */
+.passage--revers[data-etat="depart"] .passage-feuille { animation: passage-couvre-revers 600ms linear both; }
+.passage--revers[data-etat="depart"] .passage-chant { animation: passage-chant-revers 600ms linear both; }
+.passage--revers[data-etat="depart"] :is(.passage-sous, .passage-ligne, .passage-console) { animation: passage-ligne 130ms ease-out both; }
+.passage--revers[data-etat="depart"] .passage-sous { animation-delay: 40ms; }
+.passage--revers[data-etat="depart"] .passage-ligne { animation-delay: 70ms; }
+.passage--revers[data-etat="depart"] .passage-console { animation-delay: 100ms; }
+.passage--revers[data-etat="depart"] .passage-jauge i { animation: passage-jauge-monte 600ms linear both; }
+
+@keyframes passage-couvre-revers {
+  0% { clip-path: inset(0 0 0 100%); animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  42%, 100% { clip-path: inset(0 0 0 0); }
+}
+@keyframes passage-chant-revers {
+  0% { transform: translateX(100vw); animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  42%, 100% { transform: translateX(-3px); }
+}
+@keyframes passage-ligne { from { opacity: 0; transform: translateX(14px); } }
+@keyframes passage-jauge-monte { from { transform: scaleX(0); } to { transform: scaleX(0.7); } }
+
+/* le recto : 480 ms, couvert à 230 ms, bord en biais comme un coin rabattu */
+.passage--recto[data-etat="depart"] .passage-feuille { animation: passage-couvre-recto 480ms linear both; }
+.passage--recto[data-etat="depart"] .passage-chant { animation: passage-pli-recto 480ms linear both; }
+
+@keyframes passage-couvre-recto {
+  0% { clip-path: polygon(0 0, 0 0, -14vw 100%, -14vw 100%); animation-timing-function: cubic-bezier(0.2, 0.65, 0.25, 1); }
+  48%, 100% { clip-path: polygon(0 0, 114vw 0, 100vw 100%, -14vw 100%); }
+}
+@keyframes passage-pli-recto {
+  0% { clip-path: polygon(0 0, 28px 0, calc(28px - 14vw) 100%, -14vw 100%); animation-timing-function: cubic-bezier(0.2, 0.65, 0.25, 1); }
+  48%, 100% { clip-path: polygon(0 0, calc(114vw + 28px) 0, calc(100vw + 28px) 100%, -14vw 100%); }
+}
+
+/* Arrivée : le volet est déjà là au premier rendu, puis se retire. Seul
+   transform est animé, pour rester fluide pendant que la page se met en place. */
+html[data-arrivee="revers"] .passage--revers,
+html[data-arrivee="recto"] .passage--recto { display: block; overflow: visible; pointer-events: none; }
+
+html[data-arrivee="revers"] .passage--revers { animation: passage-sort-gauche 280ms cubic-bezier(0.6, 0, 0.3, 1) 120ms forwards; }
+/* le liseré reste hors champ au raccord, puis suit le bord qui se retire */
+html[data-arrivee="revers"] .passage--revers .passage-chant { left: 100%; }
+html[data-arrivee="revers"] .passage--revers .passage-jauge i { animation: passage-jauge-finit 120ms linear both; }
+html[data-arrivee="recto"] .passage--recto { animation: passage-sort-droite 260ms cubic-bezier(0.6, 0, 0.3, 1) 80ms forwards; }
+html[data-arrivee="recto"] .passage--recto .passage-chant { right: 100%; left: auto; width: 3px; }
+
+@keyframes passage-sort-gauche { to { transform: translateX(-100%); visibility: hidden; } }
+@keyframes passage-sort-droite { to { transform: translateX(100%); visibility: hidden; } }
+@keyframes passage-jauge-finit { from { transform: scaleX(0.7); } to { transform: scaleX(1); } }
+
+/* Mouvement réduit : navigation directe, aucun volet. */
+@media (prefers-reduced-motion: reduce) {
+  .passage { display: none !important; }
+}

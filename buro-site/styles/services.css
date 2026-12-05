@@ -1,0 +1,846 @@
+/* ---------------------------------------------------------------------------
+   Services : établi de l'accueil, isométrie, chapitres de la page Services.
+--------------------------------------------------------------------------- */
+
+@layer components {
+  /* ------------------------------------------------- accueil : comptoir */
+
+  .comptoir {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: stretch;
+    gap: clamp(24px, 4vw, 64px);
+  }
+
+  /* La liste prend toute la hauteur de l'établi : aucun vide dessous. */
+  .rayons {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--bc-encre);
+  }
+
+  /* Chaque métier est un intercalaire de classeur : son chant de couleur
+     dépasse, puis la fiche ouverte se soulève. */
+  .rayon-btn {
+    position: relative;
+    display: flex;
+    min-height: 88px;
+    flex: 1;
+    align-items: center;
+    padding: 14px 12px 14px 32px;
+    border: 0;
+    border-bottom: 1px solid var(--bc-filet);
+    border-radius: var(--bc-r-controle);
+    background: transparent;
+    color: var(--bc-graphite);
+    font-family: var(--bc-font-titre);
+    font-variation-settings: "opsz" 72;
+    font-size: var(--bc-t-h3);
+    letter-spacing: -0.012em;
+    line-height: 1.08;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      color var(--bc-d-rapide),
+      background-color var(--bc-d-rapide),
+      box-shadow var(--bc-d-moyen),
+      padding var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  .rayon-btn::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22px;
+    bottom: 22px;
+    width: 10px;
+    border-radius: 0 4px 4px 0;
+    background: var(--m);
+    box-shadow:
+      inset -2px 0 0 var(--m-ombre),
+      inset 0 -2px 0 var(--m-ombre);
+    transition:
+      width var(--bc-d-moyen) var(--bc-ease-sortie),
+      top var(--bc-d-moyen) var(--bc-ease-sortie),
+      bottom var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  .rayon-btn:hover {
+    padding-left: 40px;
+    background: color-mix(in srgb, var(--m-fond) 62%, transparent);
+    color: var(--bc-encre);
+  }
+
+  .rayon-btn:hover::before {
+    top: 14px;
+    bottom: 14px;
+    width: 18px;
+  }
+
+  .rayon-btn[aria-selected="true"] {
+    padding-left: 86px;
+    border-bottom-color: transparent;
+    background: var(--bc-blanc);
+    color: var(--bc-encre);
+    box-shadow:
+      0 1px 0 rgba(11, 36, 28, 0.14),
+      0 3px 0 var(--m-fond),
+      0 18px 28px -18px rgba(3, 14, 10, 0.45);
+  }
+
+  .rayon-btn[aria-selected="true"]::before {
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    border-radius: var(--bc-r-controle) 0 0 var(--bc-r-controle);
+  }
+
+  /* le symbole, tamponné sur une pastille à la couleur du métier */
+  .rayon-btn svg {
+    position: absolute;
+    left: 26px;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    margin-top: -24px;
+    padding: 7px;
+    border-radius: var(--bc-r-controle);
+    background: var(--m);
+    fill: var(--m-sur);
+    box-shadow: 0 3px 0 var(--m-ombre);
+    opacity: 0;
+    transform: translateX(-12px);
+    transition:
+      opacity var(--bc-d-moyen),
+      transform var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  .rayon-btn[aria-selected="true"] svg {
+    opacity: 1;
+    transform: none;
+  }
+
+  .etabli {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--bc-r-boitier);
+    background: var(--bc-calque);
+    box-shadow:
+      0 2px 0 rgba(11, 36, 28, 0.16),
+      0 34px 54px -36px rgba(3, 14, 10, 0.6);
+  }
+
+  /* Tous les panneaux occupent la même case : changer de métier ne change
+     pas la hauteur de la page. */
+  .panneau {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    grid-area: 1 / 1;
+    padding-bottom: 20px;
+    background: var(--m-fond);
+    visibility: hidden;
+  }
+
+  .panneau[data-actif] {
+    visibility: visible;
+  }
+
+  .fiche-nom {
+    display: none;
+  }
+
+  /* Sans JavaScript, les cinq métiers se lisent à la suite, chacun nommé. */
+  html:not([data-js]) .comptoir {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html:not([data-js]) .rayons {
+    display: none;
+  }
+
+  html:not([data-js]) .panneau {
+    grid-area: auto;
+    visibility: visible;
+  }
+
+  html:not([data-js]) .fiche-nom {
+    display: block;
+    grid-column: 1 / -1;
+    font-weight: 700;
+  }
+
+  /* la lampe de l'établi */
+  .panneau .iso {
+    height: clamp(250px, 36vh, 380px);
+    flex: none;
+    background: radial-gradient(
+      62% 78% at 34% 30%,
+      rgba(255, 255, 255, 0.82),
+      rgba(255, 255, 255, 0) 72%
+    );
+  }
+
+  /* la fiche : un feuillet blanc posé sur un feuillet de couleur */
+  .fiche {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 18px 28px;
+    margin: 0 20px 0 14px;
+    padding: 22px clamp(18px, 2.6vw, 34px) 26px;
+    border-top: 8px solid var(--m);
+    border-radius: var(--bc-r-papier);
+    background: var(--bc-grain), var(--bc-blanc);
+    box-shadow:
+      0 1px 0 rgba(11, 36, 28, 0.12),
+      7px 7px 0 var(--m),
+      0 22px 30px -20px rgba(3, 14, 10, 0.5);
+  }
+
+  .fiche h3 {
+    grid-column: 1 / -1;
+    font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.9rem);
+    letter-spacing: -0.012em;
+  }
+
+  .fiche ul {
+    padding: 0;
+    list-style: none;
+    font-size: var(--bc-t-s);
+  }
+
+  .fiche li {
+    position: relative;
+    padding: 6px 0 6px 19px;
+    border-bottom: 1px solid var(--bc-filet);
+  }
+
+  .fiche li::before,
+  .prestations li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 1px;
+    background: var(--m);
+    box-shadow: 0 0 0 1px var(--m-ombre);
+  }
+
+  .fiche li::before {
+    top: 0.95em;
+  }
+
+  .fiche-cote {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: var(--bc-t-s);
+  }
+
+  .fiche dt {
+    color: var(--bc-graphite);
+  }
+
+  .fiche dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+  }
+
+  .fiche dl {
+    display: grid;
+    gap: 14px;
+  }
+
+  .fiche-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    margin-top: auto;
+  }
+
+  .fiche-actions .bouton {
+    min-height: 46px;
+  }
+
+  /* ----------------------------------------------------------- isométrie */
+
+  .iso {
+    display: block;
+    width: 100%;
+  }
+
+  .iso polygon,
+  .iso path.t {
+    stroke: var(--bc-encre);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+  }
+
+  .iso path.t {
+    fill: none;
+  }
+
+  .iso polygon.aplat {
+    stroke: none;
+  }
+
+  .iso polygon.note {
+    stroke: var(--bc-encre);
+    stroke-width: 1;
+  }
+
+  .iso polygon.lumiere {
+    opacity: 0.55;
+  }
+
+  /* l'ombre prend la couleur de la planche, comme en impression */
+  .iso polygon.ombre-longue,
+  .iso polygon.ombre-contact {
+    fill: color-mix(in srgb, var(--m-ombre, #0b241c) 55%, #0b241c);
+    stroke: none;
+    opacity: 0.12;
+  }
+
+  .iso polygon.ombre-contact {
+    opacity: 0.17;
+  }
+
+  .iso path.arete {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: 0.55;
+  }
+
+  .iso path.guide {
+    fill: none;
+    stroke: var(--bc-graphite);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+  }
+
+  .iso path.sol {
+    fill: none;
+    stroke: var(--m-grille, var(--bc-filet));
+    stroke-width: 1;
+  }
+
+  /* Au survol du dessin : une pièce se soulève, les voyants s'allument. */
+  .iso .led {
+    transition: filter var(--bc-d-moyen);
+  }
+
+  .iso:hover .led {
+    filter: drop-shadow(0 0 5px #7dffb2) brightness(1.12);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .iso .leve {
+      transition: transform var(--bc-d-moyen) var(--bc-ease-sortie);
+    }
+
+    .iso:hover .leve {
+      transform: translateY(-9px);
+    }
+  }
+
+  /* Les pièces se posent de haut en bas, 45 ms d'écart. */
+  .panneau[data-actif] .iso g.bloc,
+  .iso-differe[data-vu] g.bloc {
+    animation: pose var(--bc-d-lent) var(--bc-ease-sortie) both;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-js] .iso-differe:not([data-vu]) g.bloc {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pose {
+    from {
+      opacity: 0;
+      transform: translateY(-26px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .comptoir {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rayon-btn {
+      min-height: 64px;
+      flex: none;
+    }
+
+    .rayon-btn[aria-selected="true"] {
+      padding-left: 74px;
+    }
+
+    .rayon-btn::before {
+      top: 16px;
+      bottom: 16px;
+    }
+
+    .rayon-btn svg {
+      left: 22px;
+      width: 40px;
+      height: 40px;
+      margin-top: -21px;
+    }
+
+    .fiche {
+      margin: 0 13px 0 9px;
+      box-shadow:
+        0 1px 0 rgba(11, 36, 28, 0.12),
+        4px 5px 0 var(--m),
+        0 18px 24px -18px rgba(3, 14, 10, 0.5);
+    }
+
+    .fiche {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .panneau .iso {
+      height: 250px;
+    }
+  }
+
+  /* --------------------------------------------------- page : sommaire */
+
+  .sommaire {
+    position: sticky;
+    top: 72px;
+    z-index: 10;
+    margin-top: var(--bc-s-7);
+    background: var(--bc-papier);
+  }
+
+  /* Le trait de progression de l'en-tête passe juste au-dessus. */
+  .sommaire-defile {
+    overflow-x: auto;
+    padding-top: 12px;
+    scrollbar-width: none;
+  }
+
+  .sommaire-piste {
+    position: relative;
+    width: max-content;
+    min-width: 100%;
+    padding-bottom: 36px;
+  }
+
+  .sommaire ul {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--bc-s-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  .sommaire a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px;
+    border-radius: var(--bc-r-controle);
+    color: var(--bc-graphite);
+    font-size: var(--bc-t-s);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .sommaire a::before {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--m);
+    box-shadow:
+      0 0 0 1px var(--m-ombre),
+      0 3px 0 var(--m-ombre);
+    transition:
+      height var(--bc-d-moyen) var(--bc-ease-sortie),
+      transform var(--bc-d-moyen) var(--bc-ease-sortie);
+  }
+
+  .sommaire a:hover,
+  .sommaire a[aria-current] {
+    color: var(--bc-encre);
+  }
+
+  .sommaire a:hover {
+    background: color-mix(in srgb, var(--m-fond) 60%, transparent);
+  }
+
+  .sommaire a[aria-current] {
+    background: var(--m-fond);
+    box-shadow: inset 0 -3px 0 var(--m-ombre);
+  }
+
+  .sommaire a[aria-current]::before {
+    height: 26px;
+  }
+
+  .sommaire-ligne {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    height: 2.5px;
+    background: var(--bc-buro);
+  }
+
+  .sommaire-battement {
+    position: absolute;
+    left: 0;
+    bottom: 3.6px;
+    overflow: visible;
+    transition:
+      transform var(--bc-d-moyen) var(--bc-ease-sortie),
+      opacity var(--bc-d-moyen);
+  }
+
+  .sommaire-battement path {
+    fill: none;
+    stroke: var(--bc-buro);
+    stroke-width: 2.5;
+  }
+
+  @media (max-width: 900px) {
+    .sommaire-defile {
+      -webkit-mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+      mask: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+    }
+
+    .sommaire-piste {
+      padding-right: 44px;
+    }
+  }
+
+  /* --------------------------------------------------- page : chapitres */
+
+  .chapitre {
+    padding-block: var(--bc-s-9);
+    scroll-margin-top: 150px;
+  }
+
+  section.chapitre[id] {
+    scroll-margin-top: 146px;
+  }
+
+  .chapitre + .chapitre:not(.bande-nuit) > .enveloppe {
+    border-top: 1px solid var(--bc-filet);
+    padding-top: var(--bc-s-9);
+  }
+
+  .chapitre + .chapitre:not(.bande-nuit) {
+    padding-top: 0;
+  }
+
+  .chapitre-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: clamp(24px, 4vw, 64px);
+  }
+
+  .chapitre-inverse {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .chapitre-inverse .chapitre-dessin {
+    order: 2;
+  }
+
+  /* une planche épaisse à la couleur du métier, éclairée par la lampe */
+  .chapitre-dessin {
+    position: sticky;
+    top: 152px;
+    overflow: hidden;
+    border-radius: var(--bc-r-boitier);
+    background:
+      radial-gradient(
+        62% 74% at 34% 30%,
+        rgba(255, 255, 255, 0.82),
+        rgba(255, 255, 255, 0) 72%
+      ),
+      var(--m-fond);
+    box-shadow:
+      0 9px 0 var(--m),
+      0 34px 40px -24px rgba(3, 14, 10, 0.45);
+  }
+
+  .chapitre-dessin .iso {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .chapitre h2:not(.chapitre-accroche) {
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem);
+  }
+
+  /* l'onglet d'intercalaire, au-dessus du nom du métier */
+  .chapitre h2:not(.chapitre-accroche)::before {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 14px;
+    margin-bottom: 20px;
+    border-radius: 6px 6px 0 0;
+    background: var(--m);
+    box-shadow:
+      0 0 0 1px var(--m-ombre),
+      0 4px 0 var(--m-ombre);
+  }
+
+  .chapitre-accroche {
+    margin-top: var(--bc-s-5);
+    font-size: var(--bc-t-h3);
+    font-variation-settings: "opsz" 48;
+    letter-spacing: -0.008em;
+    line-height: 1.12;
+  }
+
+  h2.chapitre-accroche {
+    margin-top: var(--bc-s-6);
+  }
+
+  .chapitre-texte {
+    max-width: var(--bc-mesure);
+    margin-top: var(--bc-s-4);
+    color: var(--bc-graphite);
+  }
+
+  .prestations {
+    margin: var(--bc-s-6) 0 0;
+    padding: 0;
+    border-top: 5px solid var(--m);
+    box-shadow: 0 -1px 0 var(--m-ombre);
+    list-style: none;
+  }
+
+  .prestations li {
+    position: relative;
+    padding: 11px 0 11px 22px;
+    border-bottom: 1px solid var(--bc-filet);
+  }
+
+  .prestations li::before {
+    top: 1.15em;
+  }
+
+  .pratique {
+    display: grid;
+    gap: var(--bc-s-3);
+    margin-top: var(--bc-s-5);
+    padding: var(--bc-s-4) var(--bc-s-5);
+    border-radius: var(--bc-r-papier);
+    background: var(--bc-grain), var(--m-fond);
+    box-shadow:
+      0 2px 0 var(--m-ombre),
+      0 16px 22px -18px rgba(3, 14, 10, 0.5);
+    font-size: var(--bc-t-s);
+  }
+
+  .pratique > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--bc-s-4);
+  }
+
+  .pratique dt {
+    color: var(--bc-graphite);
+  }
+
+  .pratique dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .chapitre-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bc-s-3) var(--bc-s-5);
+    margin-top: var(--bc-s-6);
+  }
+
+  /* Réparation : le moment fort, sur nuit, vue éclatée en grand. */
+  .chapitre.bande-nuit {
+    padding-block: var(--bc-s-10);
+  }
+
+  .bande-nuit .chapitre-texte,
+  .bande-nuit .pratique dt {
+    color: var(--bc-brume);
+  }
+
+  .bande-nuit .prestations {
+    border-top-color: var(--bc-brique-claire);
+    box-shadow: none;
+  }
+
+  .bande-nuit .prestations li::before,
+  .chapitre.bande-nuit h2:not(.chapitre-accroche)::before {
+    background: var(--bc-brique-claire);
+    box-shadow: 0 0 0 1px var(--bc-brique);
+  }
+
+  .chapitre.bande-nuit h2:not(.chapitre-accroche)::before {
+    box-shadow: 0 4px 0 var(--bc-brique);
+  }
+
+  .bande-nuit .pratique {
+    border-left: 5px solid var(--bc-brique-claire);
+    border-radius: 0;
+    background: var(--bc-halle);
+    box-shadow: none;
+  }
+
+  .bande-nuit .prestations li {
+    border-bottom-color: var(--bc-mousse);
+  }
+
+  /* Le dessin reste sur sa surface de calque pour garder ses contrastes. */
+  .chapitre.bande-nuit .chapitre-dessin .iso {
+    aspect-ratio: 1 / 1;
+  }
+
+  /* La pièce d'usure sort le long de l'axe x au rythme du défilement. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .chapitre-dessin .piece-sortie {
+        animation: sortie-piece linear both;
+        animation-timeline: view();
+        animation-range: cover 18% cover 56%;
+      }
+    }
+  }
+
+  @keyframes sortie-piece {
+    from {
+      transform: translate(-60px, -34.6px);
+    }
+    to {
+      transform: translate(0, 0);
+    }
+  }
+
+  .methode {
+    margin-top: var(--bc-s-9);
+  }
+
+  /* ---------------------------------------------------- autres métiers */
+
+  .autres {
+    margin: var(--bc-s-6) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--bc-encre);
+    list-style: none;
+  }
+
+  .autres a {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: baseline;
+    gap: var(--bc-s-3) var(--bc-s-7);
+    padding: var(--bc-s-5) 0;
+    border-bottom: 1px solid var(--bc-filet);
+    text-decoration: none;
+  }
+
+  .autres a {
+    transition: background-color var(--bc-d-rapide);
+  }
+
+  .autres a:hover {
+    background: color-mix(in srgb, var(--m-fond) 70%, transparent);
+  }
+
+  .autres strong::before {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 0.8em;
+    margin-right: 0.45em;
+    border-radius: 2px;
+    background: var(--m);
+    box-shadow:
+      0 0 0 1px var(--m-ombre),
+      0 3px 0 var(--m-ombre);
+    vertical-align: -0.04em;
+  }
+
+  .autres a:hover strong {
+    text-decoration: underline;
+  }
+
+  .autres strong {
+    font-family: var(--bc-font-titre);
+    font-variation-settings: "opsz" 48;
+    font-size: var(--bc-t-h3);
+    font-weight: 480;
+    line-height: 1.12;
+  }
+
+  .autres span {
+    color: var(--bc-graphite);
+  }
+
+  /* ------------------------------------------------------------ clôture */
+
+  .cloture h2 {
+    max-width: 18ch;
+  }
+
+  .cloture-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bc-s-5) var(--bc-s-7);
+    margin-top: var(--bc-s-7);
+  }
+
+  .cloture-actions .tel-plaque {
+    color: var(--bc-lampe);
+    text-shadow:
+      0 0.02em 0 #3f9771,
+      0 0.04em 0 #11704a,
+      0 0.06em 0 #0c5637,
+      0 0.1em 0.12em rgba(0, 0, 0, 0.5);
+    font-size: clamp(2.4rem, 5vw, 4.25rem);
+    font-stretch: 76%;
+    line-height: 1;
+  }
+
+  @media (max-width: 900px) {
+    .chapitre-grille,
+    .autres a {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chapitre-inverse .chapitre-dessin {
+      order: 0;
+    }
+
+    .chapitre-dessin {
+      position: static;
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# dépendances
+node_modules/
+
+# build Next.js
+.next/
+out/
+*.tsbuildinfo
+
+# environnement local
+.env*.local
+
+# système / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,906 @@
+/* ---------------------------------------------------------------------------
+   Manifeste, étiquettes d'occasion, étapes, atelier, contact, formulaires,
+   mentions légales, FAQ.
+--------------------------------------------------------------------------- */
+
+@layer components {
+  /* ------------------------------------------------------------ manifeste */
+
+  .manifeste {
+    padding-top: var(--bc-s-10);
+    background: var(--bc-papier);
+  }
+
+  .manifeste-bloc {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--bc-s-5);
+  }
+
+  .manifeste-bloc > * {
+    grid-column: 1 / 9;
+  }
+
+  .manifeste h2 {
+    font-size: var(--bc-t-h2);
+  }
+
+  .manifeste-texte {
+    margin-top: var(--bc-s-5);
+    font-family: var(--bc-font-titre);
+    font-variation-settings: "opsz" 48;
+    font-size: var(--bc-t-h3);
+    line-height: 1.35;
+  }
+
+  .manifeste .lien {
+    justify-self: start;
+    margin-top: var(--bc-s-4);
+    color: var(--bc-buro);
+  }
+
+  @media (max-width: 900px) {
+    .manifeste {
+      padding-top: var(--bc-s-9);
+    }
+
+    .manifeste-bloc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .manifeste-bloc > * {
+      grid-column: 1;
+    }
+
+    .manifeste-texte {
+      font-size: var(--bc-t-l);
+      line-height: 1.45;
+    }
+  }
+
+  /* ----------------------------------------------- étiquettes sur la ligne */
+
+  .rail {
+    position: relative;
+    margin-top: var(--bc-s-8);
+  }
+
+  /* la ligne traverse l'écran et passe par les œillets */
+  .rail > .battement {
+    position: absolute;
+    left: 50%;
+    top: calc(22px - 28.8px);
+    z-index: 1;
+    width: 100vw;
+    transform: translateX(-50%);
+  }
+
+  .etiquettes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--bc-s-6);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* l'ombre suit la découpe : elle est portée par le support. Un chant, puis
+     l'ombre sur le mur. */
+  .etiquette {
+    filter: drop-shadow(0 4px 0 #bfa93f) drop-shadow(0 18px 16px rgba(3, 14, 10, 0.32));
+    transform: rotate(-1.2deg);
+    transform-origin: 50% 22px;
+    transition:
+      transform var(--bc-d-moyen) var(--bc-ease-sortie),
+      filter var(--bc-d-moyen);
+  }
+
+  .etiquette:nth-child(2) {
+    transform: rotate(0.8deg);
+  }
+
+  .etiquette:nth-child(3) {
+    transform: rotate(-0.5deg);
+  }
+
+  .etiquette:hover,
+  .etiquette:focus-within {
+    filter: drop-shadow(0 4px 0 #bfa93f) drop-shadow(0 28px 22px rgba(3, 14, 10, 0.4));
+    transform: rotate(0deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .etiquette:hover,
+    .etiquette:focus-within {
+      transform: translateY(-8px) rotate(0deg);
+    }
+  }
+
+  .etiquette-carton {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    padding: 60px 26px 26px;
+    border-radius: var(--bc-r-papier);
+    /* en pied d'étiquette, le chant à la couleur du métier */
+    background:
+      linear-gradient(0deg, var(--m) 10px, transparent 10px),
+      var(--bc-grain),
+      var(--bc-liasse);
+    color: var(--bc-encre);
+    clip-path: polygon(
+      28px 0,
+      calc(100% - 28px) 0,
+      100% 28px,
+      100% 100%,
+      0 100%,
+      0 28px
+    );
+  }
+
+  /* œillet en forme de rouleau, serti de métal */
+  .etiquette-carton::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 10px;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    border: 6px solid var(--bc-encre);
+    border-radius: 50%;
+    background: var(--oeillet, var(--bc-papier));
+    box-shadow:
+      0 0 0 3px #d8e4dc,
+      0 4px 0 2px #6f9185;
+  }
+
+  .bande-brique {
+    --oeillet: var(--bc-brique-bande);
+  }
+
+  /* sur la brique, la ficelle est en liasse */
+  .bande-brique .battement,
+  [data-ton="sombre"].bande-brique .battement {
+    color: var(--bc-liasse);
+    filter: drop-shadow(0 4px 2px rgba(3, 14, 10, 0.35));
+  }
+
+  .bande-brique .chapeau-texte,
+  [data-ton="sombre"].bande-brique .chapeau-texte {
+    color: #fdeee8;
+  }
+
+  .etiquette :is(h2, h3) {
+    font-size: clamp(1.35rem, 1rem + 0.9vw, 1.9rem);
+    font-variation-settings: "opsz" 48;
+    line-height: 1.12;
+  }
+
+  .etiquette-usage {
+    margin: 12px 0 18px;
+    font-size: var(--bc-t-s);
+  }
+
+  .etiquette dl {
+    margin-top: auto;
+    border-top: 2px solid var(--bc-encre);
+    font-size: var(--bc-t-s);
+  }
+
+  .etiquette dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    padding: 8px 0;
+    border-bottom: 1px dotted var(--bc-graphite);
+  }
+
+  .etiquette dt {
+    color: var(--bc-graphite);
+  }
+
+  .etiquette dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .etiquette .lien {
+    align-self: flex-start;
+    margin-top: 10px;
+    font-weight: 700;
+  }
+
+  /* brique assombrie : sur la liasse grainée, la brique pure serait juste */
+  .etiquette .lien:hover {
+    color: #8a331c;
+    text-decoration-thickness: 3px;
+  }
+
+  .occasion-apercu-lien {
+    margin-top: var(--bc-s-7);
+  }
+
+  @media (max-width: 900px) {
+    .etiquettes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--bc-s-5);
+    }
+
+    .rail {
+      margin-top: var(--bc-s-7);
+    }
+
+    /* mobile : la ligne disparaît, l'œillet reste */
+    .rail > .battement {
+      display: none;
+    }
+
+    .etiquette,
+    .etiquette:nth-child(2),
+    .etiquette:nth-child(3) {
+      transform: none;
+    }
+  }
+
+  /* ------------------------------------------- étapes reliées par la ligne */
+
+  .etapes {
+    display: grid;
+    grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr));
+    margin: var(--bc-s-8) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: etape;
+  }
+
+  .etapes li {
+    position: relative;
+    padding: 64px 24px 0 0;
+    counter-increment: etape;
+  }
+
+  .etapes li::before {
+    content: counter(etape);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 3px solid var(--bc-lampe);
+    border-radius: 50%;
+    background: var(--etapes-fond, var(--bc-nuit));
+    color: var(--bc-lampe);
+    font-weight: 700;
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.45),
+      0 4px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  /* la séquence aboutit : le dernier voyant est allumé */
+  .etapes li:last-child::before {
+    background: var(--bc-lampe);
+    color: var(--bc-nuit);
+    box-shadow:
+      0 4px 0 #4d9a76,
+      0 0 20px 2px rgba(189, 245, 211, 0.45);
+  }
+
+  .etapes li::after {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 42px;
+    right: 0;
+    height: 3px;
+    background: var(--bc-lampe);
+  }
+
+  .etapes li:last-child::after {
+    display: none;
+  }
+
+  .etapes h3 {
+    font-size: var(--bc-t-h3);
+  }
+
+  .etapes p {
+    max-width: 32ch;
+    margin-top: 10px;
+    color: var(--bc-brume);
+    font-size: var(--bc-t-s);
+  }
+
+  .bande-halle .etapes {
+    --etapes-fond: var(--bc-halle);
+  }
+
+  @media (max-width: 900px) {
+    .etapes {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--bc-s-7);
+    }
+
+    .etapes li {
+      min-height: 42px;
+      padding: 6px 0 var(--bc-s-6) 62px;
+    }
+
+    /* la ligne devient verticale */
+    .etapes li::after {
+      top: 42px;
+      bottom: 0;
+      left: 20px;
+      right: auto;
+      width: 3px;
+      height: auto;
+    }
+  }
+
+  /* -------------------------------------------------------------- atelier */
+
+  .atelier-ouverture {
+    padding: calc(72px + var(--bc-s-10)) 0 var(--bc-s-10);
+    overflow: hidden;
+    background: var(--bc-nuit);
+    color: var(--bc-papier);
+  }
+
+  .atelier-ouverture h1 {
+    max-width: 11.5em;
+    font-size: clamp(3rem, 0.6rem + 8vw, 9rem);
+  }
+
+  .atelier-ouverture .battement {
+    margin-block: var(--bc-s-7) var(--bc-s-6);
+  }
+
+  .atelier-ouverture .chapeau-texte {
+    max-width: 52ch;
+    margin-left: auto;
+  }
+
+  .engagements {
+    margin: var(--bc-s-8) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--bc-encre);
+    list-style: none;
+  }
+
+  .engagements li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: baseline;
+    gap: var(--bc-s-4) var(--bc-s-7);
+    padding: var(--bc-s-6) 0;
+    border-bottom: 1px solid var(--bc-filet);
+  }
+
+  .engagements h3 {
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+    font-variation-settings: "opsz" 144;
+    transition: color var(--bc-d-rapide);
+  }
+
+  .engagements li:hover h3 {
+    color: var(--bc-buro);
+  }
+
+  .engagements p {
+    max-width: 40ch;
+    color: var(--bc-graphite);
+    font-size: var(--bc-t-l);
+  }
+
+  .zone-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--bc-s-7);
+  }
+
+  .zone-grille .plan {
+    margin: 0;
+    background: var(--bc-papier);
+  }
+
+  .zone-texte {
+    margin-top: var(--bc-s-5);
+    color: var(--bc-graphite);
+    font-size: var(--bc-t-l);
+  }
+
+  .partenaires-noms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bc-s-4) var(--bc-s-8);
+    margin: var(--bc-s-6) 0 0;
+    padding: var(--bc-s-5) 0 0;
+    border-top: 1px solid var(--bc-filet);
+    list-style: none;
+    font-size: var(--bc-t-s);
+    color: var(--bc-graphite);
+  }
+
+  .partenaires-noms strong {
+    display: block;
+    color: var(--bc-encre);
+    font-size: var(--bc-t-l);
+    font-stretch: 82%;
+  }
+
+  @media (max-width: 900px) {
+    .atelier-ouverture {
+      padding: calc(72px + var(--bc-s-8)) 0 var(--bc-s-9);
+    }
+
+    .engagements li,
+    .zone-grille {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ----------------------------------------------------------------- plan */
+
+  .plan {
+    margin: var(--bc-s-8) 0 0;
+    overflow: hidden;
+    border-radius: var(--bc-r-boitier);
+    background: var(--bc-grain), var(--bc-calque);
+    box-shadow:
+      0 6px 0 var(--bc-filet),
+      0 30px 38px -26px rgba(3, 14, 10, 0.45);
+  }
+
+  .plan svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .plan text {
+    fill: var(--bc-encre);
+    font-family: var(--bc-font-texte);
+  }
+
+  .plan figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 12px;
+    padding: 4px 24px 8px;
+    font-size: var(--bc-t-s);
+  }
+
+  .plan svg.plan-vertical {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    .plan-horizontal {
+      display: none;
+    }
+
+    .plan svg.plan-vertical {
+      display: block;
+    }
+
+    .plan figcaption {
+      padding-inline: 16px;
+    }
+  }
+
+  /* -------------------------------------------------------------- contact */
+
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "coordonnees formulaire"
+      "plan plan";
+    align-items: start;
+    column-gap: var(--bc-s-8);
+  }
+
+  .contact-coordonnees {
+    grid-area: coordonnees;
+    min-width: 0;
+  }
+
+  .contact .formulaire {
+    grid-area: formulaire;
+  }
+
+  .contact .plan {
+    grid-area: plan;
+  }
+
+  .contact-tel {
+    display: block;
+    width: fit-content;
+    color: var(--bc-buro);
+    /* une impression à deux passages, décalée */
+    text-shadow: 0.035em 0.045em 0 var(--bc-lampe);
+    font-stretch: 75%;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .copier {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bc-buro);
+    font-size: var(--bc-t-s);
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .coordonnees {
+    margin-top: var(--bc-s-4);
+    border-top: 1px solid var(--bc-encre);
+  }
+
+  .coordonnees > div {
+    display: grid;
+    grid-template-columns: minmax(80px, 130px) minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--bc-filet);
+  }
+
+  .coordonnees dt {
+    color: var(--bc-graphite);
+  }
+
+  .coordonnees dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .coordonnees address {
+    font-style: normal;
+  }
+
+  @media (max-width: 900px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "coordonnees"
+        "plan"
+        "formulaire";
+      row-gap: var(--bc-s-7);
+    }
+
+    .contact .plan {
+      margin-top: 0;
+    }
+
+    .contact-tel {
+      font-size: clamp(2.8rem, 13.5vw, 4.5rem);
+    }
+
+    .coordonnees > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+
+  /* ----------------------------------------------------------- formulaires */
+
+  /* le formulaire est une liasse : blanc, jaune, rose */
+  .formulaire {
+    min-width: 0;
+    margin-right: 16px;
+    padding: var(--bc-s-6);
+    border-radius: var(--bc-r-papier);
+    background: var(--bc-grain), var(--bc-blanc);
+    color: var(--bc-encre);
+    box-shadow:
+      0 1px 0 rgba(11, 36, 28, 0.14),
+      8px 9px 0 var(--bc-liasse),
+      16px 18px 0 var(--bc-brique-claire),
+      0 40px 50px -30px rgba(3, 14, 10, 0.55);
+  }
+
+  .formulaire > h2 {
+    margin-bottom: var(--bc-s-5);
+    font-size: var(--bc-t-h3);
+    font-variation-settings: "opsz" 48;
+  }
+
+  .champs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px;
+  }
+
+  .champs-une {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .champ {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .champ-large {
+    grid-column: 1 / -1;
+  }
+
+  .champ label {
+    font-size: var(--bc-t-s);
+    font-weight: 600;
+  }
+
+  .champ label span {
+    color: var(--bc-graphite);
+    font-weight: 400;
+  }
+
+  .champ-controle {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid var(--bc-bordure);
+    border-radius: var(--bc-r-controle);
+    background: var(--bc-blanc);
+  }
+
+  .champ-controle:focus-visible {
+    border-color: var(--bc-buro);
+    outline-offset: 1px;
+  }
+
+  .champ-controle[aria-invalid="true"] {
+    border: 2px solid var(--bc-brique);
+  }
+
+  .champ-aide {
+    color: var(--bc-graphite);
+    font-size: var(--bc-t-xs);
+  }
+
+  .champ-erreur {
+    color: var(--bc-brique);
+    font-size: var(--bc-t-s);
+    font-weight: 500;
+  }
+
+  .consentement {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: var(--bc-s-4);
+    font-size: var(--bc-t-s);
+  }
+
+  .consentement input {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    accent-color: var(--bc-buro);
+  }
+
+  .consentement label {
+    min-height: 44px;
+  }
+
+  .formulaire form > .bouton {
+    width: 100%;
+    margin-top: var(--bc-s-4);
+  }
+
+  .formulaire-note {
+    margin-top: var(--bc-s-3);
+    color: var(--bc-graphite);
+    font-size: var(--bc-t-xs);
+  }
+
+  /* succès : un bon jaune « Votre message est prêt » */
+  .bon {
+    margin-top: var(--bc-s-4);
+    padding: var(--bc-s-5);
+    border-top: 2px solid var(--bc-encre);
+    border-radius: var(--bc-r-papier);
+    background: var(--bc-liasse);
+    box-shadow: var(--bc-ombre-ticket);
+    animation: ejecte 640ms var(--bc-ease-sortie);
+  }
+
+  .bon p + p {
+    margin-top: 6px;
+    font-size: var(--bc-t-s);
+  }
+
+  .bon-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: var(--bc-s-3);
+  }
+
+  .bon .copier {
+    color: var(--bc-encre);
+  }
+
+  .erreurs-resume {
+    margin-top: var(--bc-s-3);
+    color: var(--bc-brique);
+    font-size: var(--bc-t-s);
+    font-weight: 600;
+  }
+
+  @media (max-width: 700px) {
+    .formulaire {
+      margin-right: 8px;
+      padding: var(--bc-s-5) var(--bc-s-4);
+      box-shadow:
+        0 1px 0 rgba(11, 36, 28, 0.14),
+        4px 5px 0 var(--bc-liasse),
+        8px 10px 0 var(--bc-brique-claire),
+        0 30px 36px -26px rgba(3, 14, 10, 0.55);
+    }
+
+    .champs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ------------------------------------------------------------- occasion */
+
+  .transparence-texte {
+    max-width: 34ch;
+    margin-top: var(--bc-s-6);
+    font-family: var(--bc-font-titre);
+    font-variation-settings: "opsz" 72;
+    font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem);
+    line-height: 1.3;
+  }
+
+  .transparence-note {
+    max-width: var(--bc-mesure);
+    margin-top: var(--bc-s-5);
+    color: var(--bc-graphite);
+  }
+
+  .demande {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--bc-s-8);
+  }
+
+  .demande .chapeau-texte {
+    margin-top: var(--bc-s-5);
+  }
+
+  .occasion-etiquettes-bande {
+    padding-bottom: var(--bc-s-10);
+  }
+
+  @media (max-width: 900px) {
+    .demande {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--bc-s-7);
+    }
+
+    .occasion-etiquettes-bande {
+      padding-bottom: var(--bc-s-9);
+    }
+  }
+
+  /* ------------------------------------------------------------- mentions */
+
+  .legal {
+    padding: calc(72px + var(--bc-s-9)) 0 var(--bc-s-10);
+  }
+
+  .legal-colonne {
+    max-width: var(--bc-mesure);
+  }
+
+  .legal h1 {
+    font-size: var(--bc-t-h2);
+  }
+
+  .legal h2 {
+    margin-top: var(--bc-s-8);
+    margin-bottom: var(--bc-s-4);
+    font-size: var(--bc-t-h3);
+    font-variation-settings: "opsz" 48;
+    line-height: 1.12;
+  }
+
+  .legal p + p {
+    margin-top: 0.9em;
+  }
+
+  .legal a {
+    color: var(--bc-buro);
+    font-weight: 600;
+  }
+
+  .identifiants {
+    margin-top: var(--bc-s-5);
+    border-top: 1px solid var(--bc-encre);
+  }
+
+  .identifiants > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 24px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bc-filet);
+  }
+
+  .identifiants dt {
+    color: var(--bc-graphite);
+  }
+
+  .identifiants dd {
+    margin: 0;
+    font-stretch: 82%;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums lining-nums;
+    user-select: all;
+  }
+
+  /* ------------------------------------------------------------------ FAQ */
+
+  .faq-liste {
+    max-width: 56rem;
+    margin-top: var(--bc-s-7);
+  }
+
+  /* ------------------------------------------------------- pages diverses */
+
+  .contact-bande {
+    padding-top: var(--bc-s-8);
+  }
+
+  .introuvable {
+    min-height: 70vh;
+    padding-bottom: var(--bc-s-9);
+  }
+
+  .faq-liste + * {
+    margin-top: var(--bc-s-7);
+  }
+}
+
+/* Fil d'Ariane sur les bandeaux sombres (occasion, atelier). */
+[data-ton="sombre"] .breadcrumbs,
+[data-ton="sombre"] .breadcrumbs a {
+  color: var(--bc-brume);
+}
+
+/* Sur la bande brique, la brume tombe sous le seuil de contraste AA. */
+.bande-brique .breadcrumbs,
+.bande-brique .breadcrumbs a {
+  color: var(--bc-papier);
+}
+
+[data-ton="sombre"] .breadcrumbs a:hover {
+  color: var(--bc-lampe);
+  text-decoration-color: var(--bc-lampe);
+}
